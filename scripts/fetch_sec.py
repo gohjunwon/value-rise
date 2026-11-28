@@ -8,8 +8,8 @@ import gzip, io, json, os, sys, time, zipfile
 from datetime import date, timedelta
 import requests
 
-UA = os.environ.get("SEC_UA", "ValueRise research (value-rise@users.noreply.github.com)")
-H = {"User-Agent": UA, "Accept-Encoding": "gzip, deflate"}
+UA = os.environ.get("SEC_UA") or "ValueRise Research gohjunwon@users.noreply.github.com"
+H = {"User-Agent": UA, "Accept-Encoding": "gzip, deflate", "Host": "www.sec.gov"}
 WORK = "work"
 os.makedirs(WORK, exist_ok=True)
 

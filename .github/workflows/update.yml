@@ -19,6 +19,8 @@ jobs:
           python-version: "3.11"
       - run: pip install -r requirements.txt
       - name: SEC 재무 데이터 (전체 상장사)
+        env:
+          SEC_UA: ${{ secrets.SEC_UA }}
         run: python scripts/fetch_sec.py
       - name: 주가 11년 월봉
         run: python scripts/fetch_prices.py
