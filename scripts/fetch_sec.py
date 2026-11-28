@@ -153,6 +153,28 @@ def get(url, **kw):
     raise SystemExit("download failed: " + url)
 
 
+def delisted_check(j):
+    """지금 상장 목록에 없는 회사 중, 분석 기간에 일정 규모 이상이었다가 공시가 끊긴 회사인지"""
+    facts = j.get("facts", {})
+    best, last = 0, ""
+    for nm in FLOW["rev"]:
+        c = facts.get("us-gaap", {}).get(nm)
+        if not c or "USD" not in c["units"]:
+            continue
+        for u in c["units"]["USD"]:
+            f = u.get("filed", "")
+            last = max(last, f)
+            if u.get("start") and "2016-01-01" <= f <= "2023-12-31" and 350 <= (d(u["end"]) - d(u["start"])).days <= 380:
+                best = max(best, u["val"])
+    for c in facts.get("dei", {}).values():
+        for us in c.get("units", {}).values():
+            for u in us:
+                last = max(last, u.get("filed", ""))
+    if best >= 3e8 and last and last < "2024-01-01":
+        return {"name": j.get("entityName", ""), "rev": best, "last_filed": last}
+    return None
+
+
 def main():
     tick = get("https://www.sec.gov/files/company_tickers_exchange.json").json()
     f = tick["fields"]
@@ -174,6 +196,7 @@ def main():
                 for chunk in r.iter_content(1 << 20):
                     fo.write(chunk)
     out = []
+    gone = []  # 생존편향 점검: 지금 상장 목록에 없는(상장폐지·인수 추정) 회사
     with zipfile.ZipFile(zpath) as z:
         for n, name in enumerate(z.namelist()):
             try:
@@ -181,6 +204,13 @@ def main():
             except ValueError:
                 continue
             if cik not in by_cik:
+                try:
+                    j = json.loads(z.read(name))
+                except Exception:
+                    continue
+                g = delisted_check(j)
+                if g:
+                    gone.append(g)
                 continue
             try:
                 j = json.loads(z.read(name))
@@ -204,7 +234,13 @@ def main():
                 print(n, "files scanned,", len(out), "kept")
     with gzip.open(os.path.join(WORK, "fundamentals.json.gz"), "wt") as fo:
         json.dump(out, fo)
-    print("saved", len(out), "companies")
+    gone.sort(key=lambda g: -g["rev"])
+    meta = {"listed_now": len(by_cik), "kept": len(out), "delisted_count": len(gone),
+            "delisted_examples": gone[:30],
+            "rule": "2016~2023년에 연매출 3억 달러 이상을 공시했고 2024년 이후 공시가 끊긴 회사"}
+    with open(os.path.join(WORK, "universe_meta.json"), "w") as fo:
+        json.dump(meta, fo, ensure_ascii=False)
+    print("saved", len(out), "companies; delisted-like", len(gone))
 
 
 if __name__ == "__main__":

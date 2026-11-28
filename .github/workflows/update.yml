@@ -1,12 +1,27 @@
 name: 주간 데이터 갱신·분석
 
+# 이 사이트만 주 1회 갱신: 10년치 월봉·분기 재무를 다시 받아 분석하는 데 몇 시간이 걸리고,
+# 결과가 주 단위보다 빨리 바뀌지 않기 때문 (다른 사이트의 30분 알람 대상이 아님)
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = 데이터 새로 받기 + 분석, analyze = 저장된 데이터로 분석만"
+        type: choice
+        options: [full, analyze]
+        default: full
   schedule:
     - cron: "17 22 * * 6"   # 매주 일요일 07:17 (한국시간)
+  push:
+    branches: [main]
+    paths: ["scripts/analyze.py"]   # 분석 방법을 바꾸면 저장된 데이터로 바로 다시 분석
 
 permissions:
   contents: write
+
+concurrency:
+  group: value-rise-analyze
+  cancel-in-progress: false
 
 jobs:
   analyze:
@@ -18,12 +33,45 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: 저장된 데이터 불러오기
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            work/fundamentals.json.gz
+            work/adj.csv
+            work/close.csv
+            work/splits.csv
+            work/universe_meta.json
+          key: vr-work-${{ github.run_id }}
+          restore-keys: vr-work-
+      - name: 실행 방식 정하기
+        id: mode
+        run: |
+          MODE=full
+          if [ "${{ github.event_name }}" = "push" ]; then MODE=analyze; fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then MODE="${{ inputs.mode }}"; fi
+          if [ "$MODE" = "analyze" ] && [ ! -f work/adj.csv ]; then echo "저장된 데이터가 없어 새로 받습니다"; MODE=full; fi
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
       - name: SEC 재무 데이터 (전체 상장사)
+        if: steps.mode.outputs.mode == 'full'
         env:
           SEC_UA: ${{ secrets.SEC_UA }}
         run: python scripts/fetch_sec.py
       - name: 주가 11년 월봉
+        if: steps.mode.outputs.mode == 'full'
         run: python scripts/fetch_prices.py
+      - name: 데이터 저장 (다음 '분석만' 실행용)
+        if: steps.mode.outputs.mode == 'full'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            work/fundamentals.json.gz
+            work/adj.csv
+            work/close.csv
+            work/splits.csv
+            work/universe_meta.json
+          key: vr-work-${{ github.run_id }}
       - name: 10년 백테스트 분석
         run: python scripts/analyze.py
       - name: 결과 저장
@@ -31,5 +79,10 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add data/results.json
-          git commit -m "주간 분석 갱신 $(date -u +%F)" || echo "변경 없음"
-          git push
+          git diff --staged --quiet && { echo "변경 없음"; exit 0; }
+          git commit -q -m "주간 분석 갱신 $(date -u +%F)"
+          for i in 1 2 3; do
+            git pull -q --rebase -X theirs origin main && git push -q && exit 0
+            sleep 5
+          done
+          exit 1

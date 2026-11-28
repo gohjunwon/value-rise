@@ -4,6 +4,9 @@
 - 시점 기준: 매월 말, 그날까지 SEC에 공시된 재무만 사용 (미래 정보 금지)
 - 학습(2016-06~2020-12)에서 조건을 찾고, 검증(2021-01~)에서 실제 적중률을 따로 측정
 - 사이트에는 검증 기간의 실제 확률을 그대로 표시 (부풀리지 않음)
+- 목표: '2년 꾸준히 상승'(아래 steady 정의) 확률. 보조로 S&P500보다 더 오른 비율도 함께 계산
+- 표본 중복 제거: 같은 종목은 신호 사이 12개월 이상 간격일 때만 다시 셈(독립 표본) + 윌슨 90% 신뢰구간
+- 과최적화 방지: 학습 기간을 앞·뒤 절반으로 나눠 두 구간 모두에서 좋았던 조건만 고름
 """
 import gzip, json, math, os
 from bisect import bisect_right
@@ -14,6 +17,15 @@ import pandas as pd
 WORK, OUT = "work", "data"
 os.makedirs(OUT, exist_ok=True)
 TRAIN_END = pd.Timestamp("2020-12-01")
+TRAIN_MID = pd.Timestamp("2018-08-01")  # 학습 기간 앞·뒤 절반 경계
+GAP = 12  # 같은 종목 신호를 다시 셀 최소 간격(개월)
+# 고치기 전(2026-11-28 이전) 사이트가 쓰던 검증 통과 규칙 — 같은 기준으로 다시 재서 새 규칙과 비교
+OLD_RULES = {
+    "옛R1": [("pb", ">=", 10.768497718454457), ("ps", ">=", 3.804709290335918), ("sh_chg", "<=", -0.010753856108689064)],
+    "옛R10": [("hi52", "<=", -0.24214056325778416), ("lmcap", ">=", 10.197955894218383)],
+    "옛R4": [("de", ">=", 2.327665510296452), ("op_m", ">=", 0.2766059610817982)],
+    "옛R11": [("roe", ">=", 0.32043291024478693)],
+}
 FEAT_START = pd.Timestamp("2016-06-01")
 H = 24  # 2년(개월)
 MIN_MCAP, MIN_PX = 3e8, 3.0
@@ -194,6 +206,8 @@ def build_rows(comps, adj, close, splits, spy):
                 r["spy24"] = spy[i + H] / spy[i] - 1
                 r["beat"] = r24 > r["spy24"]
                 y1 = a[i + 12] / a[i] if np.isfinite(a[i + 12]) else np.nan
+                r["peak_m"] = int(np.nanargmax(fw)) + 1 if np.isfinite(fw).any() else None  # 2년 안 최고가까지 개월
+                r["peak_r"] = float(np.nanmax(fw) / a[i] - 1) if np.isfinite(fw).any() else None
                 r["steady"] = bool(r24 >= 0.5 and y1 >= 1.10 and a[i + H] >= a[i + 12] * 1.05
                                    and np.nanmin(fw) / a[i] >= 0.85)
             rows.append(r)
@@ -209,13 +223,39 @@ def wilson(k, n, z=1.64):
     return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
 
 
+def wilson_hi(k, n, z=1.64):
+    if n == 0:
+        return 1
+    p = k / n
+    return (p + z * z / (2 * n) + z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+
+
+def dedup(sub, gap=GAP):
+    """같은 종목의 신호는 직전에 센 신호와 gap개월 이상 떨어졌을 때만 다시 셈 → 독립 표본"""
+    if len(sub) == 0:
+        return sub
+    s = sub.sort_values(["tk", "i"])
+    keep, last_tk, last_i = [], None, -10 ** 9
+    for idx, tk, i in zip(s.index, s["tk"].values, s["i"].values):
+        if tk != last_tk:
+            last_tk, last_i = tk, -10 ** 9
+        if i - last_i >= gap:
+            keep.append(idx)
+            last_i = i
+    return s.loc[keep]
+
+
 def stats(sub):
     lab = sub[sub["up2"].notna()]
     if len(lab) == 0:
         return {"n": 0}
-    return {"n": int(len(lab)), "tickers": int(lab["tk"].nunique()),
-            "up2": float(lab["up2"].mean()), "steady": float(lab["steady"].mean()),
-            "beat": float(lab["beat"].mean()), "med_r24": float(lab["r24"].median()),
+    raw = len(lab)
+    lab = dedup(lab)
+    n, k = len(lab), float(lab["steady"].sum())
+    return {"n": int(n), "raw_n": int(raw), "tickers": int(lab["tk"].nunique()),
+            "steady": k / n, "steady_lo": wilson(k, n), "steady_hi": wilson_hi(k, n),
+            "up2": float(lab["up2"].mean()), "beat": float(lab["beat"].mean()),
+            "med_r24": float(lab["r24"].median()), "spy_r24": float(lab["spy24"].median()),
             "p10_r24": float(lab["r24"].quantile(0.1))}
 
 
@@ -223,8 +263,10 @@ def perf(sub):
     lab = sub[sub["up2"].notna()]
     if len(lab) == 0:
         return {"n": 0}
+    lab = dedup(lab)
     med = float(lab["r24"].median())
     return {"n": int(len(lab)), "tickers": int(lab["tk"].nunique()), "up2": float(lab["up2"].mean()),
+            "steady": float(lab["steady"].mean()),
             "beat": float(lab["beat"].mean()), "mean_r24": float(lab["r24"].mean()), "med_r24": med,
             "med_ann": (1 + med) ** 0.5 - 1, "spy_r24": float(lab["spy24"].mean())}
 
@@ -254,9 +296,14 @@ def cond_mask(df, c):
     return (x.astype(float) == v).fillna(False).values
 
 
-def search(train, target, min_n=600, min_tk=60, width=25, depth=3):
+def search(train, target, min_n=150, min_tk=50, min_half=60, width=25, depth=3):
+    """학습 표본을 분기 1회(3·6·9·12월)로 줄이고, 앞·뒤 절반 모두에서 좋았던 조건을 고름.
+    점수 = 두 절반 중 낮은 쪽의 윌슨 하한(한쪽에서만 좋았던 우연한 조건을 걸러냄)"""
+    train = train[train["month"].dt.month.isin((3, 6, 9, 12))].reset_index(drop=True)
     y = train[target].astype(float).values
     tk = train["tk"].values
+    h1 = (train["month"] <= TRAIN_MID).values
+    h2 = ~h1
     conds = make_conditions(train)
     cm = {c: cond_mask(train, c) for c in conds}
     seen, results = set(), []
@@ -278,8 +325,12 @@ def search(train, target, min_n=600, min_tk=60, width=25, depth=3):
                     continue
                 if len(np.unique(tk[m])) < min_tk:
                     continue
-                k = float(y[m].sum())
-                cand.append((wilson(k, n), key, m))
+                m1, m2 = m & h1, m & h2
+                n1, n2 = int(m1.sum()), int(m2.sum())
+                if n1 < min_half or n2 < min_half:
+                    continue
+                score = min(wilson(float(y[m1].sum()), n1), wilson(float(y[m2].sum()), n2))
+                cand.append((score, key, m))
         cand.sort(key=lambda z: -z[0])
         beam = [(k, m) for _, k, m in cand[:width]]
         results += [(s, k) for s, k, _ in cand[:width]]
@@ -290,7 +341,7 @@ def search(train, target, min_n=600, min_tk=60, width=25, depth=3):
         fs = {c[0] for c in k}
         if all(len(fs & {c[0] for c in pk}) < max(1, len(fs) - 1) for _, pk in picked):
             picked.append((s, k))
-        if len(picked) >= 6:
+        if len(picked) >= 10:
             break
     return [k for _, k in picked]
 
@@ -314,10 +365,35 @@ def rule_mask(df, rule):
 
 def by_year(df, m):
     out = {}
-    sub = df[m & df["up2"].notna().values]
+    sub = dedup(df[m & df["up2"].notna().values])
     for y, gg in sub.groupby(sub["month"].dt.year):
-        out[int(y)] = {"n": int(len(gg)), "up2": float(gg["up2"].mean())}
+        out[int(y)] = {"n": int(len(gg)), "up2": float(gg["up2"].mean()), "steady": float(gg["steady"].mean()),
+                       "beat": float(gg["beat"].mean())}
     return out
+
+
+def peak_dist(sub):
+    """신호 뒤 2년 안 최고가까지 걸린 개월 수 분포 (독립 표본 기준)"""
+    lab = dedup(sub[sub["up2"].notna()])
+    x = lab["peak_m"].dropna()
+    if len(x) < 20:
+        return {"n": int(len(x))}
+    pr = lab["peak_r"].dropna()
+    return {"n": int(len(x)), "p25": float(x.quantile(0.25)), "med": float(x.median()), "p75": float(x.quantile(0.75)),
+            "share_last6": float((x >= 19).mean()), "peak_r_med": float(pr.median()) if len(pr) else None}
+
+
+def survivorship(df):
+    """생존편향 정보: 분석에서 빠진 상장폐지·인수 추정 회사 수 (fetch_sec.py가 기록)"""
+    p = os.path.join(WORK, "universe_meta.json")
+    meta = {}
+    if os.path.exists(p):
+        with open(p) as f:
+            meta = json.load(f)
+    meta["analyzed_tickers"] = int(df["tk"].nunique())
+    meta["note"] = ("Yahoo Finance는 상장폐지 종목의 주가를 주지 않아, SEC에는 재무가 남아 있어도 분석에 넣을 수 없습니다. "
+                    "그래서 모든 확률이 실제보다 높게 나옵니다.")
+    return meta
 
 
 def main():
@@ -387,7 +463,7 @@ def main():
 
     # 3) 규칙 찾기(학습) → 검증
     rules, seen_rules = [], set()
-    for target, label in (("up2", "2년 뒤 상승 확률 최대화"), ("steady", "꾸준한 2년 상승 패턴 최대화")):
+    for target, label in (("steady", "2년 꾸준한 상승 확률 최대화"),):
         for rule in search(train, target):
             if rule in seen_rules:
                 continue
@@ -400,14 +476,62 @@ def main():
                           "now_count": int(rm_now.sum())})
     base_test = stats(test)
     n_now = max(1, len(now))
+    bs = base_test.get("steady", 0)
     for r in rules:
-        t = r["test"]
-        lift = t.get("up2", 0) - base_test.get("up2", 0)
+        t, tr = r["test"], r["train"]
+        lift = t.get("steady", 0) - bs
         r["lift"] = lift
-        # 통과: 검증 확률이 평균보다 5%p 이상 높고, 50종목 이상에서 확인, 지금 전체의 15% 이하만 해당(너무 넓은 조건 제외)
-        r["passed"] = bool(t.get("n", 0) >= 300 and t.get("tickers", 0) >= 50 and lift >= 0.05
-                           and r["now_count"] <= 0.15 * n_now)
-    rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("up2", 0))))
+        r["beat_lift"] = t.get("beat", 0) - base_test.get("beat", 0)
+        # 과최적화 의심: 학습보다 검증 확률이 크게(8%p 이상이면서 40% 이상) 떨어짐
+        drop = tr.get("steady", 0) - t.get("steady", 0)
+        r["overfit"] = bool(drop >= max(0.08, 0.4 * tr.get("steady", 0)))
+        # 통과: 독립 표본 100개·50종목 이상, 검증 '꾸준상승' 확률이 평균보다 3%p 이상 높고
+        #       신뢰구간 하한도 평균보다 높으며, 지금 전체의 15% 이하만 해당(너무 넓은 조건 제외), 과최적화 의심 아님
+        r["passed"] = bool(t.get("n", 0) >= 100 and t.get("tickers", 0) >= 50 and lift >= 0.03
+                           and t.get("steady_lo", 0) > bs and r["now_count"] <= 0.15 * n_now
+                           and not r["overfit"])
+    rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("steady_lo", 0))))
+    for j, r in enumerate(rules):
+        r["id"] = f"R{j + 1}"
+
+    # 3-0) 고치기 전 규칙 vs 새 규칙 — 같은 검증 기간·같은 중복 제거로 비교, 새 규칙이 나쁘면 옛 규칙 유지
+    allr = pd.concat([train, test]).reset_index(drop=True)
+    def union_mask(d, rs):
+        m = np.zeros(len(d), bool)
+        for rr in rs:
+            m |= rule_mask(d, rr)
+        return m
+    compare = []
+    for nm, rr in OLD_RULES.items():
+        compare.append({"group": "고치기 전", "id": nm, "text": [fmt_cond(c) for c in rr],
+                        "test": stats(test[rule_mask(test, rr)]), "train": stats(train[rule_mask(train, rr)])})
+    new_pass = [[tuple(c) for c in r["conds"]] for r in rules if r["passed"]]
+    shown = [r for r in rules if r["passed"]] or rules[:3]  # 통과 규칙이 없으면 새 후보 상위 3개를 비교용으로
+    for r in shown:
+        compare.append({"group": "새 규칙" if r["passed"] else "새 후보(미통과)", "id": r["id"], "text": r["text"],
+                        "test": r["test"], "train": r["train"], "overfit": r["overfit"]})
+    old_u = stats(test[union_mask(test, OLD_RULES.values())])
+    new_u = stats(test[union_mask(test, new_pass)]) if new_pass else {"n": 0}
+    adopt_new = bool(new_pass and new_u.get("n", 0) >= 100 and new_u.get("steady", 0) >= old_u.get("steady", 0)
+                     and new_u.get("steady_lo", 0) >= old_u.get("steady_lo", 0) - 0.01)
+    compare_sum = {"old": old_u, "new": new_u, "base": base_test, "adopted": "new" if adopt_new else "old"}
+    print("COMPARE", json.dumps(compare_sum, ensure_ascii=False))
+    if not adopt_new:  # 새 규칙이 옛 규칙보다 못하면 옛 규칙을 같은 기준으로 다시 잰 값으로 사용
+        for r in rules:
+            r["passed"] = False
+        for nm, rr in OLD_RULES.items():
+            rm_tr, rm_te, rm_now = rule_mask(train, rr), rule_mask(test, rr), rule_mask(now, rr)
+            t = stats(test[rm_te])
+            rules.insert(0, {"id": nm, "goal": "고치기 전 규칙(새 규칙보다 나아서 유지)", "target": "steady",
+                             "conds": [list(c) for c in rr], "text": [fmt_cond(c) for c in rr],
+                             "train": stats(train[rm_tr]), "test": t,
+                             "years": by_year(allr, np.concatenate([rm_tr, rm_te])), "now_count": int(rm_now.sum()),
+                             "lift": t.get("steady", 0) - bs, "beat_lift": t.get("beat", 0) - base_test.get("beat", 0),
+                             "overfit": False, "legacy": True,
+                             "passed": bool(t.get("n", 0) >= 50 and t.get("steady", 0) - bs >= 0.01)})
+    rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("steady_lo", 0))))
+    for r in rules:  # 고점 시기 분포
+        r["peak"] = peak_dist(allr[rule_mask(allr, [tuple(c) for c in r["conds"]])])
 
     # 3-1) 기간별 성과 (코로나 제외 등)
     labr = lab.reset_index(drop=True)
@@ -440,13 +564,15 @@ def main():
         m = rule_mask(now, [tuple(c) for c in r["conds"]])
         for _, row in now[m].iterrows():
             p = picks.setdefault(row["tk"], {"tk": row["tk"], "name": names.get(row["tk"], ""), "rules": [],
-                                             "best_up2": 0, "best_steady": 0,
+                                             "best_up2": 0, "best_steady": 0, "best_beat": 0, "best_lo": 0,
                                              "f": {k: (None if pd.isna(row.get(k)) else float(row[k]))
                                                    for k in ("rev_g", "op_m", "roe", "ey", "fcf_y", "ps", "de", "mom12", "mcap")}})
             p["rules"].append(r["id"])
-            if r["test"]["up2"] > p["best_up2"]:  # 확률·꾸준상승은 같은 조건 기준으로 표시
+            if r["test"]["steady"] > p["best_steady"]:  # 모든 확률은 같은 조건(근거 조건) 기준으로 표시
                 p["best_up2"], p["best_steady"], p["best_rule"] = r["test"]["up2"], r["test"]["steady"], r["id"]
-    picks = sorted(picks.values(), key=lambda p: (-p["best_up2"], -len(p["rules"])))[:300]
+                p["best_beat"], p["best_lo"] = r["test"]["beat"], r["test"]["steady_lo"]
+                p["peak"] = r.get("peak")
+    picks = sorted(picks.values(), key=lambda p: (-p["best_steady"], -len(p["rules"])))[:300]
 
     # 5) 대표 사례: 10년간 크게 꾸준히 오른 종목의 초입
     ex = starts.sort_values("r24", ascending=False).drop_duplicates("tk").head(40)
@@ -461,6 +587,9 @@ def main():
                       "last_label": lab["month"].max().strftime("%Y-%m")},
            "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now))},
            "base": {"all": stats(lab), "train": stats(train), "test": base_test},
+           "method": {"gap_months": GAP, "train_mid": TRAIN_MID.strftime("%Y-%m"), "target": "steady"},
+           "survivorship": survivorship(df),
+           "compare": compare, "compare_sum": compare_sum, "peak_base": peak_dist(allr),
            "passed_rules": int(sum(r["passed"] for r in rules)),
            "periods": periods,
            "episodes": {"count": int(len(starts)), "tickers": int(starts["tk"].nunique())},

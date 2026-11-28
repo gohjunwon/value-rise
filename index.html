@@ -40,7 +40,7 @@ ol li,ul li{margin:4px 0}
 <h1>가치 상승 초입 레이더</h1>
 <div class="sub" id="upd">불러오는 중…</div>
 
-<div class="warn"><b>먼저 읽어주세요.</b> 상승 확률 95%를 보장하는 재무 조건은 지난 10년 데이터에서도 나오지 않았습니다. 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 맞은 비율이며, 지금 상장돼 있는 회사만 분석했기 때문에(그사이 상장폐지·인수된 회사는 빠짐) 실제보다 높게 나옵니다. 투자 판단의 참고 자료로만 써 주세요.</div>
+<div class="warn"><b>먼저 읽어주세요.</b> 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 ‘2년 꾸준히 상승’한 비율입니다. 같은 종목이 매달 반복해 세어지지 않도록 <b>12개월 간격의 독립 표본</b>만 셌고, 괄호 안은 90% 신뢰구간입니다. <span id="surv">지금 상장된 회사만 분석해(상장폐지·인수된 회사는 주가 자료가 없어 빠짐) 확률이 실제보다 높게 나옵니다.</span> 투자 판단의 참고 자료로만 써 주세요.</div>
 
 <div class="cards" id="cards"></div>
 
@@ -48,12 +48,13 @@ ol li,ul li{margin:4px 0}
 <button data-p="picks" class="on">지금 조건에 맞는 종목</button>
 <button data-p="common">상승 초입 공통점</button>
 <button data-p="rules">검증된 조건</button>
+<button data-p="cmp">고치기 전 vs 후</button>
 <button data-p="ex">대표 상승 사례</button>
 <button data-p="how">분석 방법</button>
 </div>
 
 <section class="pane on" id="picks">
-<p class="sub">검증을 통과한 조건(검증 기간 평균보다 5%p 이상 높았던 조건)에 지금 해당하는 종목입니다. ‘과거 상승확률’은 그중 가장 잘 맞은 조건(근거 조건)에 걸렸던 종목이 2년 뒤 실제로 올라 있던 비율입니다.</p>
+<p class="sub">검증을 통과한 조건에 지금 해당하는 종목입니다. 확률은 모두 그중 가장 잘 맞은 조건(근거 조건)에 과거 걸렸던 종목의 검증 기간 결과입니다. <b>예상 고점 시기</b>는 같은 조건 신호 뒤 2년 안에서 최고가가 나온 시점의 분포(가운데 50% 범위)로 만든 <b>추정</b>이며, 2년 뒤 이후는 보지 않았습니다.</p>
 <div class="ctl"><input id="q" placeholder="티커·회사명 검색"><select id="rf"><option value="">모든 조건</option></select></div>
 <div class="tbl"><table id="pt"></table></div>
 </section>
@@ -70,6 +71,12 @@ ol li,ul li{margin:4px 0}
 <h2>조건별 결과</h2><div id="rl"></div>
 </section>
 
+<section class="pane" id="cmp">
+<p class="sub">고치기 전 사이트가 쓰던 규칙과 새로 찾은 규칙을 <b>같은 검증 기간·같은 독립 표본 방식</b>으로 다시 잰 결과입니다. 새 규칙이 더 나쁘면 채택하지 않고 고치기 전 규칙을 계속 씁니다.</p>
+<div id="cmpsum"></div>
+<div class="tbl"><table id="ct"></table></div>
+</section>
+
 <section class="pane" id="ex">
 <p class="sub">지난 10년간 2년 이상 꾸준히 오른 종목의 상승 시작 시점 재무 상태 (종목당 1회, 2년 수익률 순).</p>
 <div class="tbl"><table id="et"></table></div>
@@ -82,11 +89,13 @@ ol li,ul li{margin:4px 0}
 <li><b>재무 데이터</b>: SEC EDGAR 공시(XBRL). 매월 말 기준, 그날까지 <b>실제로 공시된</b> 숫자만 사용해 미래 정보를 쓰지 않았습니다. 손익은 최근 4분기 합(TTM).</li>
 <li><b>주가</b>: Yahoo Finance 월봉, 배당·분할 수정주가.</li>
 <li><b>‘꾸준한 2년 상승’</b>: 2년 수익률 +50% 이상, 1년 차 +10% 이상, 2년 차에도 +5% 이상 추가 상승, 그 사이 시작가 대비 -15% 아래로 떨어진 적 없음. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
-<li><b>조건 찾기</b>: 학습 기간(2016.6~2020.12)에서 지표 1~3개 조합을 찾고, 검증 기간(2021.1~)에서 따로 확률을 쟀습니다.</li>
-<li><b>검증 통과 기준</b>: 검증 기간 확률이 평균보다 5%p 이상 높고, 50종목 이상·300개 이상 표본에서 확인되며, 지금 전체 종목의 15% 이하만 해당하는 조건. 통과한 조건만 ‘지금 조건에 맞는 종목’에 씁니다.</li>
-<li><b>갱신</b>: 매주 GitHub Actions가 데이터를 새로 받아 다시 분석합니다.</li>
+<li><b>조건 찾기</b>: 목표는 ‘2년 꾸준한 상승’ 확률입니다. 학습 기간(2016.6~2020.12)을 분기 1회 표본으로 줄이고 <b>앞 절반(~2018.8)과 뒤 절반 모두에서</b> 좋았던 지표 1~3개 조합만 골랐습니다(한쪽에서만 우연히 맞은 조건 제거). 검증 기간(2021.1~)에서 따로 확률을 쟀습니다.</li>
+<li><b>독립 표본</b>: 같은 종목은 앞서 센 신호와 12개월 이상 떨어졌을 때만 다시 셉니다. 확률 옆 괄호는 윌슨 90% 신뢰구간입니다.</li>
+<li><b>검증 통과 기준</b>: 독립 표본 100개·50종목 이상, 검증 ‘꾸준상승’ 확률이 전체 평균보다 3%p 이상 높고 신뢰구간 하한도 평균보다 높으며, 지금 전체 종목의 15% 이하만 해당하고, 학습→검증 확률이 크게 떨어지지 않은(과최적화 의심이 아닌) 조건.</li>
+<li><b>S&amp;P500 초과</b>: 같은 2년 동안 SPY보다 더 오른 비율도 함께 보여 줍니다.</li>
+<li><b>갱신</b>: 매주 일요일 한 번. 월봉·분기 재무로 10년을 다시 분석하는 데 몇 시간이 걸리고, 결과가 주 단위보다 빨리 바뀌지 않기 때문입니다(다른 사이트의 30분 갱신에서 이 사이트만 예외).</li>
 </ol>
-<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 그사이 상장폐지·인수된 회사가 빠져 있습니다(생존 편향). 그래서 모든 확률이 실제보다 높게 나옵니다. 조건 정렬과 ‘최고’ 표시는 검증 결과를 보고 고른 것이라 그만큼 다시 낙관적입니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. 2년 결과가 겹치는 달이 많아 표본 수는 실제 독립 사례보다 많게 보입니다.</p>
+<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 그사이 상장폐지·인수된 회사가 빠져 있습니다(생존 편향, 빠진 회사 수는 맨 위 안내 참고). 그래서 모든 확률이 실제보다 높게 나옵니다. 조건 정렬과 ‘최고’ 표시는 검증 결과를 보고 고른 것이라 그만큼 다시 낙관적입니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. 12개월 간격 독립 표본도 2년 결과가 일부 겹치므로 신뢰구간은 실제보다 약간 좁을 수 있습니다.</p>
 </div>
 </section>
 </div>
@@ -95,6 +104,9 @@ ol li,ul li{margin:4px 0}
 const P=v=>v==null||isNaN(v)?'–':(v*100).toFixed(1)+'%';
 const N=v=>v==null||isNaN(v)?'–':v.toFixed(1);
 const B=v=>v==null?'–':v>=1e12?(v/1e12).toFixed(2)+'조$':v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
+const CI=x=>x&&x.n?`${P(x.steady)} <span class="sub">(${P(x.steady_lo)}~${P(x.steady_hi)})</span>`:'–';
+const ADD=(m,k)=>{if(!m||k==null)return '–';const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+Math.round(k),1);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')};
+const PEAK=(pk)=>pk&&pk.med!=null?`${ADD(D.asof_month,pk.p25)}~${ADD(D.asof_month,pk.p75)} <span class="sub">(중앙 ${Math.round(pk.med)}개월·n${pk.n})</span>`:'–';
 const PE=ey=>ey==null||ey<=0?'적자':(1/ey).toFixed(1);
 let D;
 fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById('upd').textContent='데이터가 아직 없습니다. GitHub Actions에서 첫 분석을 실행해 주세요.'});
@@ -103,33 +115,43 @@ function render(){
  const b=D.base, best=D.rules.length?D.rules[0]:null;
  document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 분석 ${D.period.features_from}~${D.period.last_label} 시작 시점`;
  const c=[['분석 종목',D.universe.tickers.toLocaleString()+'개'],['종목·월 표본',D.universe.rows.toLocaleString()],
-  ['검증 기간 평균 2년 상승확률',P(b.test.up2)],['꾸준한 2년 상승 비율',P(b.all.steady)],
-  ['통과 조건 중 최고 (검증)',best&&best.passed?P(best.test.up2):'통과 없음'],['상승 초입 사례',D.episodes.count.toLocaleString()+'건']];
+  ['기준선: 검증 기간 전체 종목 꾸준상승',P(b.test.steady)],['기준선: S&P500 초과 비율',P(b.test.beat)],
+  ['통과 조건 중 최고 꾸준상승 (검증)',best&&best.passed?P(best.test.steady):'통과 없음'],['그 조건의 S&P500 초과',best&&best.passed?P(best.test.beat):'–'],
+  ['상승 초입 사례',D.episodes.count.toLocaleString()+'건']];
+ const sv=D.survivorship;if(sv&&sv.delisted_count!=null)document.getElementById('surv').innerHTML=`지금 상장된 ${sv.analyzed_tickers.toLocaleString()}개 회사만 분석했습니다. 분석 기간에 연매출 3억 달러 이상이었다가 공시가 끊긴(상장폐지·인수 추정) <b>${sv.delisted_count.toLocaleString()}개 회사</b>는 주가 자료가 없어 빠졌고, 그래서 확률이 실제보다 높게 나옵니다.`;
  document.getElementById('cards').innerHTML=c.map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
  // rules
  const rf=document.getElementById('rf');
  D.rules.forEach(r=>rf.insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.id} · ${r.text.join(' + ')}</option>`));
  document.getElementById('rl').innerHTML=D.rules.map(r=>{
   const yrs=Object.entries(r.years);const mx=1;
-  return `<div class="rule ${r.passed?'':'fail'}"><div><b>${r.id}</b> ${r.passed?'<span class="ok">검증 통과</span>':'<span class="no">검증 미통과</span>'} <span class="sub">${r.goal} · 평균 대비 ${r.lift>=0?'+':''}${(r.lift*100).toFixed(1)}%p</span></div>
+  return `<div class="rule ${r.passed?'':'fail'}"><div><b>${r.id}</b> ${r.passed?'<span class="ok">검증 통과</span>':'<span class="no">검증 미통과</span>'} ${r.overfit?'<span class="no" style="background:var(--warnbg);color:var(--warn)">과최적화 의심</span>':''} <span class="sub">${r.goal} · 꾸준상승 평균 대비 ${r.lift>=0?'+':''}${(r.lift*100).toFixed(1)}%p</span></div>
   <div style="margin-top:6px">${r.text.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
   <div class="row">
-   <div><span class="sub">검증 상승확률</span><br><span class="big">${P(r.test.up2)}</span></div>
-   <div><span class="sub">학습 상승확률</span><br><b>${P(r.train.up2)}</b></div>
-   <div><span class="sub">검증 꾸준상승</span><br><b>${P(r.test.steady)}</b></div>
+   <div><span class="sub">검증 꾸준상승 (90% 범위)</span><br><span class="big">${P(r.test.steady)}</span> <span class="sub">${P(r.test.steady_lo)}~${P(r.test.steady_hi)}</span></div>
+   <div><span class="sub">학습 꾸준상승</span><br><b>${P(r.train.steady)}</b></div>
+   <div><span class="sub">검증 2년 뒤 상승</span><br><b>${P(r.test.up2)}</b></div>
    <div><span class="sub">검증 S&P500 초과</span><br><b>${P(r.test.beat)}</b></div>
    <div><span class="sub">검증 2년 수익 중앙값</span><br><b>${P(r.test.med_r24)}</b></div>
    <div><span class="sub">하위 10% 수익</span><br><b class="${r.test.p10_r24<0?'neg':''}">${P(r.test.p10_r24)}</b></div>
-   <div><span class="sub">검증 표본</span><br><b>${(r.test.n||0).toLocaleString()}</b> <span class="sub">(${r.test.tickers||0}종목)</span></div>
+   <div><span class="sub">검증 독립 표본</span><br><b>${(r.test.n||0).toLocaleString()}</b> <span class="sub">(${r.test.tickers||0}종목, 중복 포함 ${(r.test.raw_n||0).toLocaleString()})</span></div>
    <div><span class="sub">지금 해당</span><br><b>${r.now_count}종목</b></div>
+   <div><span class="sub">2년 안 최고가 시점</span><br><b>${r.peak&&r.peak.med!=null?Math.round(r.peak.p25)+'~'+Math.round(r.peak.p75)+'개월':'–'}</b> <span class="sub">${r.peak&&r.peak.med!=null?'중앙 '+Math.round(r.peak.med)+'개월':''}</span></div>
   </div>
-  <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+D.period.train_end.slice(0,4)?'tr':''}" style="height:${Math.max(2,v.up2*100)}%"><i>${Math.round(v.up2*100)}</i></div>`).join('')}</div>
+  <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+D.period.train_end.slice(0,4)?'tr':''}" style="height:${Math.max(2,(v.steady??0)*200)}%"><i>${Math.round((v.steady??0)*100)}</i></div>`).join('')}</div>
   <div class="blab">${yrs.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div>
-  <div class="sub" style="margin-top:4px">시작 연도별 2년 상승확률(%) · 회색=학습 기간, 초록=검증 기간 · 검증 평균 ${P(D.base.test.up2)}</div></div>`}).join('')||'<p>조건 없음</p>';
+  <div class="sub" style="margin-top:4px">시작 연도별 꾸준상승 비율(%) · 회색=학습 기간, 초록=검증 기간 · 검증 평균 ${P(D.base.test.steady)}</div></div>`}).join('')||'<p>조건 없음</p>';
+ // compare
+ if(D.compare){const cs=D.compare_sum;
+  document.getElementById('cmpsum').innerHTML=`<div class="cards">${[['고치기 전 규칙 합계 꾸준상승',CI(cs.old)],['새 규칙 합계 꾸준상승',cs.new&&cs.new.n?CI(cs.new):'통과 없음'],['기준선(전체 종목)',CI(cs.base)],['채택',cs.adopted=='new'?'새 규칙':'고치기 전 규칙 유지']].map(x=>`<div class="card"><span>${x[0]}</span><b style="font-size:17px">${x[1]}</b></div>`).join('')}</div>`;
+  let h='<tr><th class="l">구분</th><th class="l">조건</th><th>꾸준상승 (90% 범위)</th><th>S&P500 초과</th><th>2년 뒤 상승</th><th>2년 수익 중앙값</th><th>학습 꾸준상승</th><th>독립 표본</th><th>종목 수</th></tr>';
+  [['기준선',{text:['전체 종목'],test:cs.base,train:{}}]].concat(D.compare.map(c=>[c.group+' '+c.id,c])).forEach(([g,c])=>{const t=c.test||{};
+   h+=`<tr><td class="l">${g}${c.overfit?' ⚠':''}</td><td class="l">${(c.text||[]).join(' + ')}</td><td><b>${CI(t)}</b></td><td>${P(t.beat)}</td><td>${P(t.up2)}</td><td>${P(t.med_r24)}</td><td>${P(c.train&&c.train.steady)}</td><td>${t.n||0}</td><td>${t.tickers||0}</td></tr>`});
+  document.getElementById('ct').innerHTML=h;}
  // periods
- if(D.periods){let h='<tr><th class="l">기간</th><th class="l">대상</th><th>상승확률</th><th>2년 수익 평균</th><th>2년 수익 중앙값</th><th>연환산</th><th>S&P500 초과</th><th>같은 기간 S&P500</th></tr>';
+ if(D.periods){let h='<tr><th class="l">기간</th><th class="l">대상</th><th>꾸준상승</th><th>상승확률</th><th>2년 수익 평균</th><th>2년 수익 중앙값</th><th>연환산</th><th>S&P500 초과</th><th>같은 기간 S&P500</th></tr>';
   D.periods.forEach(p=>{[['시장 전체',p.market],['전략',p.strategy]].concat(p.rules.map(r=>[r.id,r])).forEach(([nm,x],j)=>{if(!x||!x.n)return;
-   h+=`<tr><td class="l">${j==0?p.name:''}</td><td class="l">${nm}</td><td><b>${P(x.up2)}</b></td><td>${P(x.mean_r24)}</td><td>${P(x.med_r24)}</td><td>${P(x.med_ann)}</td><td>${P(x.beat)}</td><td>${P(x.spy_r24)}</td></tr>`})});
+   h+=`<tr><td class="l">${j==0?p.name:''}</td><td class="l">${nm}</td><td><b>${P(x.steady)}</b></td><td>${P(x.up2)}</td><td>${P(x.mean_r24)}</td><td>${P(x.med_r24)}</td><td>${P(x.med_ann)}</td><td>${P(x.beat)}</td><td>${P(x.spy_r24)}</td></tr>`})});
   document.getElementById('pd').innerHTML=h;}
  // common
  document.getElementById('cf').innerHTML=D.common.map(f=>{
@@ -146,15 +168,15 @@ function render(){
   D.examples.map(e=>`<tr><td><a href="https://finance.yahoo.com/quote/${e.tk}" target="_blank">${e.tk}</a></td><td class="l">${e.name}</td><td>${e.start}</td><td>${P(e.r24)}</td><td>${P(e.f.rev_g)}</td><td>${P(e.f.op_m)}</td><td>${P(e.f.roe)}</td><td>${PE(e.f.ey)}</td><td>${N(e.f.ps)}</td><td>${P(e.f.mom12)}</td></tr>`).join('');
  drawPicks();
 }
-let sortK='up',sortD=-1;
+let sortK='st',sortD=-1;
 function drawPicks(){
  const q=document.getElementById('q').value.trim().toLowerCase(),rf=document.getElementById('rf').value;
  let rows=D.picks.filter(p=>(!q||p.tk.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))&&(!rf||p.rules.includes(rf)));
  const key={n:p=>p.rules.length*10+p.best_up2,up:p=>p.best_up2,st:p=>p.best_steady,rev:p=>p.f.rev_g??-9,op:p=>p.f.op_m??-9,pe:p=>p.f.ey>0?1/p.f.ey:1e9,mc:p=>p.f.mcap??0,tk:p=>p.tk}[sortK];
  rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
  const h=(k,t)=>`<th data-k="${k}">${t}${sortK==k?(sortD<0?' ▼':' ▲'):''}</th>`;
- document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}<th>근거 조건</th>${h('up','과거 상승확률')}${h('st','꾸준상승 확률')}${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
- (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.length}개</td><td>${p.best_rule||''}</td><td><b>${P(p.best_up2)}</b></td><td>${P(p.best_steady)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="13" class="l">해당 종목이 없습니다.</td></tr>');
+ document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}<th>근거 조건</th>${h('st','꾸준상승 확률')}<th>S&P500 초과</th>${h('up','2년 뒤 상승')}<th>예상 고점 시기(추정)</th>${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
+ (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.length}개</td><td>${p.best_rule||''}</td><td><b>${P(p.best_steady)}</b></td><td>${P(p.best_beat)}</td><td>${P(p.best_up2)}</td><td>${PEAK(p.peak)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="15" class="l">해당 종목이 없습니다.</td></tr>');
  document.querySelectorAll('#pt th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;drawPicks()});
 }
 document.getElementById('q').oninput=drawPicks;document.getElementById('rf').onchange=drawPicks;
