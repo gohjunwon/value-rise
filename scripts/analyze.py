@@ -137,7 +137,7 @@ def g(a, b):
     return a[2] / b[2] - 1
 
 
-FIX = {"shares_rejected": 0, "shares_tickers": [], "implausible_rows": 0, "implausible_tickers": {}, "rescaled": {}}
+FIX = {"shares_rejected": 0, "shares_tickers": [], "implausible_rows": 0, "implausible_tickers": {}, "rescaled": {}, "excluded": {}}
 YSH = {}  # Yahoo 현재 주식수(교차 점검용)
 
 
@@ -208,7 +208,13 @@ def build_rows(comps, adj, close, splits, spy, ma):
         if ys and sh_pts:
             e_, f_, v_ = max(sh_pts, key=lambda q: q[0])
             ratio = v_ * split_after(pd.Timestamp(e_)) / ys
-            if ratio > 1.8 or ratio < 0.55:
+            if ratio > 60 or ratio < 1 / 60:
+                # 60배 넘게 어긋나면(분할·단위 자료가 엉킨 경우) 어느 쪽이 맞는지 알 수 없어 종목을 통째로 뺌
+                FIX["excluded"][tk] = float(f"{ratio:.3g}")
+                continue
+            if ratio > 2.5 or ratio < 0.4:
+                # 2.5배 넘게 어긋나면 ADR 비율(예: 1 ADS = 4주)·단위 오류로 보고 전체 주식수를 그 비율로 나눔
+                # (2.5배 이하는 2종 주식 등 정상 차이일 수 있어 그대로 둠)
                 sh_pts = [(e, f, v / ratio) for e, f, v in sh_pts]
                 FIX["rescaled"][tk] = float(f"{ratio:.3g}")
         S["shares"] = Series(sh_pts)
@@ -877,7 +883,8 @@ def main():
            "data_fix": {"shares_rejected": FIX["shares_rejected"], "shares_tickers": len(FIX["shares_tickers"]),
                         "shares_examples": FIX["shares_tickers"][:40], "implausible_rows": FIX["implausible_rows"],
                         "yahoo_checked": len(YSH), "rescaled_count": len(FIX["rescaled"]),
-                        "rescaled": dict(sorted(FIX["rescaled"].items(), key=lambda z: -abs(math.log(max(z[1], 1e-12))))[:60]),
+                        "rescaled": dict(sorted(FIX["rescaled"].items(), key=lambda z: -abs(math.log(max(z[1], 1e-12))))),
+                        "excluded_count": len(FIX["excluded"]), "excluded": FIX["excluded"],
                         "implausible_tickers": dict(sorted(FIX["implausible_tickers"].items(), key=lambda z: -z[1])[:40]),
                         "top_mcap_now": [[r_["tk"], float(r_["mcap"]), float(r_["ps"]) if pd.notna(r_.get("ps")) else None]
                                          for _, r_ in now.sort_values("mcap", ascending=False).head(25).iterrows()]},
