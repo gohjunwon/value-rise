@@ -69,7 +69,7 @@ jobs:
           NEED=0
           if [ "${{ steps.mode.outputs.mode }}" = "full" ] || [ ! -f work/ma200.csv ]; then echo "ma=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
           if [ "${{ steps.mode.outputs.mode }}" = "full" ] || [ ! -f work/sic.json ]; then echo "sic=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
-          if [ "${{ steps.mode.outputs.mode }}" = "full" ] || ! python -c "import json,sys; sys.exit(0 if 'yahoo_shares' in json.load(open('work/universe_meta.json')) else 1)" 2>/dev/null; then echo "ysh=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
+          if [ "${{ steps.mode.outputs.mode }}" = "full" ] || ! python -c "import json,sys; sys.exit(0 if 'yahoo_shares_tried' in json.load(open('work/universe_meta.json')) else 1)" 2>/dev/null; then echo "ysh=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
           echo "need=$NEED" >> "$GITHUB_OUTPUT"
       - name: 일봉으로 200일 이동평균 계산
         if: steps.extra.outputs.ma == '1'
@@ -86,7 +86,7 @@ jobs:
       - name: Yahoo 발행주식수(SEC 주식수 오류 점검용)
         if: steps.extra.outputs.ysh == '1'
         continue-on-error: true
-        timeout-minutes: 40
+        timeout-minutes: 20
         run: python scripts/fetch_yshares.py
       - name: 데이터 저장 (다음 '분석만' 실행용)
         if: steps.mode.outputs.mode == 'full' || steps.extra.outputs.need == '1'

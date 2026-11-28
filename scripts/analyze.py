@@ -589,6 +589,7 @@ def survivorship(df):
         with open(p) as f:
             meta = json.load(f)
     meta.pop("yahoo_shares", None)
+    meta.pop("yahoo_shares_tried", None)
     meta["analyzed_tickers"] = int(df["tk"].nunique())
     meta["note"] = ("Yahoo Finance는 상장폐지 종목의 주가를 주지 않아, SEC에는 재무가 남아 있어도 분석에 넣을 수 없습니다. "
                     "그래서 모든 확률이 실제보다 높게 나옵니다.")
