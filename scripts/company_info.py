@@ -39,6 +39,14 @@ def translate(text):
             return "".join(seg[0] for seg in r.json()[0] if seg and seg[0])
     except Exception:
         pass
+    try:  # 두 번째 무료 번역(MyMemory)
+        r = requests.get("https://api.mymemory.translated.net/get", params={"q": text[:480], "langpair": "en|ko"}, timeout=15)
+        if r.status_code == 200:
+            t = (r.json().get("responseData") or {}).get("translatedText")
+            if t and "MYMEMORY WARNING" not in t:
+                return t
+    except Exception:
+        pass
     return None
 
 
@@ -52,6 +60,9 @@ def main():
     yd, t0, done = YfData(), time.time(), 0
     for tk in tickers():
         if tk in auto and auto[tk].get("industry"):
+            rec = auto[tk]
+            if tk not in manual and rec.get("summary_en") and not rec.get("summary_ko") and time.time() - t0 < 600:
+                rec["summary_ko"] = translate(rec["summary_en"])  # 지난번 번역 실패분 다시 시도
             continue
         if time.time() - t0 > 600:
             break
