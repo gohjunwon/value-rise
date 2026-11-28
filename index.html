@@ -48,6 +48,7 @@ ol li,ul li{margin:4px 0}
 <button data-p="picks" class="on">지금 조건에 맞는 종목</button>
 <button data-p="common">상승 초입 공통점</button>
 <button data-p="rules">검증된 조건</button>
+<button data-p="mon">월별 확률</button>
 <button data-p="cmp">고치기 전 vs 후</button>
 <button data-p="ex">대표 상승 사례</button>
 <button data-p="how">분석 방법</button>
@@ -69,6 +70,13 @@ ol li,ul li{margin:4px 0}
 <h2>기간별 성과 (2년 보유 기준)</h2><div class="tbl"><table id="pd"></table></div>
 <p class="sub">전략 = 검증 통과 조건 중 하나라도 해당하는 종목을 산 경우. 수익률은 2년 보유 기준, 연환산은 중앙값 기준.</p>
 <h2>조건별 결과</h2><div id="rl"></div>
+</section>
+
+<section class="pane" id="mon">
+<p class="sub">신호(조건 해당) 뒤 1~24개월 각 달에, 그때 주가가 신호 때보다 높았던 비율·S&amp;P500보다 더 올랐던 비율·수익률입니다. 같은 종목은 12개월 간격 독립 표본만 셌고, 2년 결과까지 나온 신호만 써서 모든 달의 표본이 같습니다.</p>
+<div class="ctl"><select id="msel"></select><select id="mper"><option value="test">검증 기간 (2021.1~)</option><option value="train">학습 기간</option></select></div>
+<div id="mnote" class="sub" style="margin-bottom:6px"></div>
+<div class="tbl"><table id="mt" style="font-size:13px"></table></div>
 </section>
 
 <section class="pane" id="cmp">
@@ -107,6 +115,19 @@ const B=v=>v==null?'–':v>=1e12?(v/1e12).toFixed(2)+'조$':v>=1e9?(v/1e9).toFix
 const CI=x=>x&&x.n?`${P(x.steady)} <span class="sub">(${P(x.steady_lo)}~${P(x.steady_hi)})</span>`:'–';
 const ADD=(m,k)=>{if(!m||k==null)return '–';const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+Math.round(k),1);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')};
 const PEAK=(pk)=>pk&&pk.med!=null?`${ADD(D.asof_month,pk.p25)}~${ADD(D.asof_month,pk.p75)} <span class="sub">(중앙 ${Math.round(pk.med)}개월·n${pk.n})</span>`:'–';
+const MS=m=>m?['6','12','24'].map(k=>m[k]?Math.round(m[k].up*100):'–').join(' · ')+'%'+` <span class="sub">(S&P초과 ${['6','12','24'].map(k=>m[k]?Math.round(m[k].beat*100):'–').join('·')}%)</span>`:'–';
+function drawMon(){
+ const sel=document.getElementById('msel').value, per=document.getElementById('mper').value;
+ const base=D.monthly_base&&D.monthly_base[per], r=D.rules.find(x=>x.id==sel), rm=r&&r.monthly&&r.monthly[per];
+ const t=document.getElementById('mt');
+ if(!base||!base.months){t.innerHTML='<tr><td class="l">다음 주간 분석 뒤에 나옵니다.</td></tr>';return}
+ const rows=rm&&rm.months?rm.months:null;
+ document.getElementById('mnote').innerHTML=rows?`<b>${sel}</b> ${r.text.join(' + ')} · 독립 표본 ${rm.n}개 / 기준선(전체 종목) ${base.n.toLocaleString()}개`:`기준선(전체 종목) 독립 표본 ${base.n.toLocaleString()}개`;
+ let h='<tr><th>개월</th>'+(rows?'<th>오를 확률</th><th>S&P 초과</th><th>평균</th><th>중앙값</th>':'')+'<th>기준선 오를</th><th>기준선 S&P초과</th><th>기준선 중앙값</th><th>SPY 중앙값</th></tr>';
+ base.months.forEach((b,k)=>{const x=rows&&rows[k];const hl=[6,12,24].includes(b.m)?' style="background:var(--acc2)"':'';
+  h+=`<tr${hl}><td><b>${b.m}</b></td>`+(x?`<td><b>${P(x.up)}</b></td><td>${P(x.beat)}</td><td class="${x.mean<0?'neg':''}">${P(x.mean)}</td><td class="${x.med<0?'neg':''}">${P(x.med)}</td>`:'')+`<td>${P(b.up)}</td><td>${P(b.beat)}</td><td>${P(b.med)}</td><td>${P(b.spy_med)}</td></tr>`});
+ t.innerHTML=h;
+}
 const PE=ey=>ey==null||ey<=0?'적자':(1/ey).toFixed(1);
 let D;
 fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById('upd').textContent='데이터가 아직 없습니다. GitHub Actions에서 첫 분석을 실행해 주세요.'});
@@ -167,6 +188,10 @@ function render(){
  // examples
  document.getElementById('et').innerHTML=`<tr><th>티커</th><th class="l">회사</th><th>시작</th><th>2년 수익</th><th>매출성장</th><th>영업이익률</th><th>ROE</th><th>PER</th><th>PSR</th><th>직전12개월</th></tr>`+
   D.examples.map(e=>`<tr><td><a href="https://finance.yahoo.com/quote/${e.tk}" target="_blank">${e.tk}</a></td><td class="l">${e.name}</td><td>${e.start}</td><td>${P(e.r24)}</td><td>${P(e.f.rev_g)}</td><td>${P(e.f.op_m)}</td><td>${P(e.f.roe)}</td><td>${PE(e.f.ey)}</td><td>${N(e.f.ps)}</td><td>${P(e.f.mom12)}</td></tr>`).join('');
+ const ms=document.getElementById('msel');ms.innerHTML='';
+ D.rules.filter(r=>r.passed&&r.monthly).forEach(r=>ms.insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.id} · ${r.text.join(' + ')}</option>`));
+ ms.insertAdjacentHTML('beforeend','<option value="">기준선(전체 종목)만</option>');
+ ms.onchange=drawMon;document.getElementById('mper').onchange=drawMon;drawMon();
  drawPicks();
 }
 let sortK='st',sortD=-1;
@@ -176,8 +201,8 @@ function drawPicks(){
  const key={n:p=>p.rules.length*10+p.best_up2,up:p=>p.best_up2,st:p=>p.best_steady,rev:p=>p.f.rev_g??-9,op:p=>p.f.op_m??-9,pe:p=>p.f.ey>0?1/p.f.ey:1e9,mc:p=>p.f.mcap??0,tk:p=>p.tk}[sortK];
  rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
  const h=(k,t)=>`<th data-k="${k}">${t}${sortK==k?(sortD<0?' ▼':' ▲'):''}</th>`;
- document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}<th>근거 조건</th>${h('st','꾸준상승 확률')}<th>S&P500 초과</th>${h('up','2년 뒤 상승')}<th>예상 고점 시기(추정)</th>${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
- (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.length}개</td><td>${p.best_rule||''}</td><td><b>${P(p.best_steady)}</b></td><td>${P(p.best_beat)}</td><td>${P(p.best_up2)}</td><td>${PEAK(p.peak)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="15" class="l">해당 종목이 없습니다.</td></tr>');
+ document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}<th>근거 조건</th>${h('st','꾸준상승 확률')}<th>S&P500 초과</th>${h('up','2년 뒤 상승')}<th>예상 고점 시기(추정)</th><th>6·12·24개월 오를 확률</th>${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
+ (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.length}개</td><td>${p.best_rule||''}</td><td><b>${P(p.best_steady)}</b></td><td>${P(p.best_beat)}</td><td>${P(p.best_up2)}</td><td>${PEAK(p.peak)}</td><td>${MS(p.mon)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="16" class="l">해당 종목이 없습니다.</td></tr>');
  document.querySelectorAll('#pt th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;drawPicks()});
 }
 document.getElementById('q').oninput=drawPicks;document.getElementById('rf').onchange=drawPicks;

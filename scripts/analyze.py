@@ -209,6 +209,8 @@ def build_rows(comps, adj, close, splits, spy):
                 r["spy24"] = spy[i + H] / spy[i] - 1
                 r["beat"] = r24 > r["spy24"]
                 y1 = a[i + 12] / a[i] if np.isfinite(a[i + 12]) else np.nan
+                r["pathr"] = fw / a[i] - 1                      # 1~24개월 뒤 수익률
+                r["paths"] = spy[i + 1:i + H + 1] / spy[i] - 1   # 같은 기간 S&P500(SPY)
                 r["peak_m"] = int(np.nanargmax(fw)) + 1 if np.isfinite(fw).any() else None  # 2년 안 최고가까지 개월
                 r["peak_r"] = float(np.nanmax(fw) / a[i] - 1) if np.isfinite(fw).any() else None
                 r["steady"] = bool(r24 >= 0.5 and y1 >= 1.10 and a[i + H] >= a[i + 12] * 1.05
@@ -386,6 +388,29 @@ def peak_dist(sub):
             "share_last6": float((x >= 19).mean()), "peak_r_med": float(pr.median()) if len(pr) else None}
 
 
+def monthly(sub):
+    """신호 뒤 1~24개월 각 달: 오를 확률·S&P500 초과 확률·평균·중앙값 수익률 (독립 표본)"""
+    lab = dedup(sub[sub["up2"].notna()])
+    if len(lab) < 20:
+        return {"n": int(len(lab))}
+    R = np.vstack(lab["pathr"].values).astype(float)
+    S = np.vstack(lab["paths"].values).astype(float)
+    out = []
+    for k in range(H):
+        x, sp = R[:, k], S[:, k]
+        ok = np.isfinite(x) & np.isfinite(sp)
+        x, sp = x[ok], sp[ok]
+        out.append({"m": k + 1, "n": int(len(x)), "up": float((x > 0).mean()), "beat": float((x > sp).mean()),
+                    "mean": float(x.mean()), "med": float(np.median(x)), "spy_med": float(np.median(sp))})
+    return {"n": int(len(lab)), "months": out}
+
+
+def mon_sum(m):
+    if not m or "months" not in m:
+        return None
+    return {str(k): {f: m["months"][k - 1][f] for f in ("up", "beat", "med", "n")} for k in (6, 12, 24)}
+
+
 def survivorship(df):
     """생존편향 정보: 분석에서 빠진 상장폐지·인수 추정 회사 수 (fetch_sec.py가 기록)"""
     p = os.path.join(WORK, "universe_meta.json")
@@ -538,8 +563,13 @@ def main():
                                    "years": by_year(allr, np.concatenate([rm_tr, rm_te])),
                                    "now_count": int(rm_now.sum()), "legacy": True}))
     rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("steady_lo", 0))))
-    for r in rules:  # 고점 시기 분포
-        r["peak"] = peak_dist(allr[rule_mask(allr, [tuple(c) for c in r["conds"]])])
+    for r in rules:  # 고점 시기 분포 + 월별 확률(통과 규칙)
+        rr_ = [tuple(c) for c in r["conds"]]
+        r["peak"] = peak_dist(allr[rule_mask(allr, rr_)])
+        if r["passed"]:
+            r["monthly"] = {"train": monthly(train[rule_mask(train, rr_)]), "test": monthly(test[rule_mask(test, rr_)])}
+            r["mon_sum"] = mon_sum(r["monthly"]["test"])
+    monthly_base = {"train": monthly(train), "test": monthly(test)}
 
     # 3-1) 기간별 성과 (코로나 제외 등)
     labr = lab.reset_index(drop=True)
@@ -580,6 +610,7 @@ def main():
                 p["best_up2"], p["best_steady"], p["best_rule"] = r["test"]["up2"], r["test"]["steady"], r["id"]
                 p["best_beat"], p["best_lo"] = r["test"]["beat"], r["test"]["steady_lo"]
                 p["peak"] = r.get("peak")
+                p["mon"] = r.get("mon_sum")
     picks = sorted(picks.values(), key=lambda p: (-p["best_steady"], -len(p["rules"])))[:300]
 
     # 5) 대표 사례: 10년간 크게 꾸준히 오른 종목의 초입
@@ -599,6 +630,7 @@ def main():
            "method": {"gap_months": GAP, "train_mid": TRAIN_MID.strftime("%Y-%m"), "target": "steady"},
            "survivorship": survivorship(df),
            "compare": compare, "compare_sum": compare_sum, "peak_base": peak_dist(allr),
+           "monthly_base": monthly_base,
            "passed_rules": int(sum(r["passed"] for r in rules)),
            "periods": periods,
            "episodes": {"count": int(len(starts)), "tickers": int(starts["tk"].nunique())},
