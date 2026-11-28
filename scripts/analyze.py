@@ -1,12 +1,10 @@
-"""10년 분석: '상승한 종목(승자)'을 먼저 찾고, 그 상승의 시작점에 공통된 재무 특징을 찾기 → data/results.json
+"""미국 상장주 10년 분석 → data/obs1.json (사이트의 6개월·18개월 후보 목록과 그 근거)
 
-1단계 — 승자: 시작 달 뒤 6개월 동안
-  (가) 일봉으로 계산한 100일 이동평균선이 월말 기준 6개월 모두(6/6) 전달보다 높고(참고: 5/6 이상도 표시)
-  (나) 6개월 수익률(배당 포함 수정주가)이 같은 기간 S&P500(SPY)보다 높음
-  상승의 시작점 = 이런 6개월 구간이 시작되는 첫 달(직전 6개월 안에 다른 승자 구간이 없을 때만) → 상승 1번은 1번만 셈
-2단계 — 공통점: 시작 달 전에 공시된 재무만(시점 기준) 써서, 승자 시작점 vs 전체 종목·월(기준선)을 지표별로 비교
-  업종 중립 백분위(같은 달·같은 업종 안 순위) 상위/하위 20% 구간에 든 비율, 배수(lift), 앞 기간(시작 2016.6~2020.6)·뒤 기간(2021.1~) 따로 — 6개월 구간이 서로 겹치지 않게 2020.7~12 시작은 비교에서 뺌
-  상위 특징 2~3개 조합의 '승자가 될 확률'(독립 표본, 윌슨 90% 신뢰구간)과 기준선 비교
+- 승자(W = 6 또는 18개월): 시작 달 s부터 W개월 동안 일봉 100일선이 월말 기준 매달 전달보다 높고,
+  W개월 수익률(배당 포함)이 같은 기간 S&P500(SPY)보다 높음
+- '상승 1개월 후': 관찰 달 o = s+1. 기준선 = 그달 100일선이 오르고 그달 수익률이 S&P500보다 높았던 모든 종목·월
+- 관찰 달에 보이는 재무(그때까지 공시된 숫자만)·주가·기술 지표로 승자 확률이 높아지는 특징·조합을 찾고(앞/뒤 기간 따로),
+  사용자가 고른 고정 규칙(MAIN_RULES)으로 기준 달(마지막으로 다 끝난 달)의 후보 목록을 만듦
 """
 import gzip, json, math, os
 from bisect import bisect_right
@@ -377,40 +375,6 @@ def add_ranks(df, sic):
     return df
 
 
-def peak_dist(sub, no_dedup=False):
-    """신호 뒤 12개월 안 최고가까지 걸린 개월 수 분포 (6개월 판정 구간 안·밖 비율 포함)"""
-    lab = sub if no_dedup else dedup(sub[sub["win"].notna()])
-    x = lab["peak_m"].dropna()
-    if len(x) < 20:
-        return {"n": int(len(x))}
-    pr = lab["peak_r"].dropna()
-    return {"n": int(len(x)), "p25": float(x.quantile(0.25)), "med": float(x.median()), "p75": float(x.quantile(0.75)),
-            "share_in6": float((x <= H).mean()), "peak_r_med": float(pr.median()) if len(pr) else None}
-
-
-def monthly(sub):
-    """신호 뒤 1~12개월 각 달(7~12개월은 참고): 주가가 신호 때보다 높은 비율·S&P500보다 더 오른 비율·평균/중앙값 수익률,
-    그달 100일선이 오른 비율, 신호 뒤 그달까지 100일선이 한 번도 안 꺾인 비율 (독립 표본)"""
-    lab = dedup(sub[sub["win"].notna()])
-    if len(lab) < 20:
-        return {"n": int(len(lab))}
-    R = np.vstack(lab["pathr"].values).astype(float)
-    S = np.vstack(lab["paths"].values).astype(float)
-    M = np.vstack(lab["pathm"].values).astype(float)
-    out = []
-    for k in range(HP):
-        x, sp, mk = R[:, k], S[:, k], M[:, k]
-        ok = np.isfinite(x) & np.isfinite(sp) & np.isfinite(mk)
-        if ok.sum() < 10:
-            break
-        Mall = np.all(M[ok][:, :k + 1] == 1, axis=1)
-        x, sp, mk = x[ok], sp[ok], mk[ok]
-        out.append({"m": k + 1, "n": int(len(x)), "up": float((x > 0).mean()), "beat": float((x > sp).mean()),
-                    "mean": float(x.mean()), "med": float(np.median(x)), "spy_med": float(np.median(sp)),
-                    "ma_up": float(mk.mean()), "ma_all": float(Mall.mean())})
-    return {"n": int(len(lab)), "months": out}
-
-
 def survivorship(df):
     """생존편향 정보: 분석에서 빠진 상장폐지·인수 추정 회사 수 (fetch_sec.py가 기록)"""
     p = os.path.join(WORK, "universe_meta.json")
@@ -449,17 +413,6 @@ def hit(sub, col="win", gap=GAP):
 def band_mask(d, f, side):
     x = d[f + "_r"]
     return ((x >= 1 - BAND) if side == "hi" else (x <= BAND)).fillna(False).values
-
-
-def trait_text(f, side):
-    nm = FEATURES[f][0]
-    return f"{nm} 업종 내 {'상위' if side == 'hi' else '하위'} {int(BAND * 100)}%"
-
-
-RESEARCH_WINDOWS = (3, 6, 9, 12, 18, 24)
-
-
-M18 = 18  # '18개월 후보' 탭 기간
 
 
 def path_monthly(sub, A, up, spy, col, W, gap):
@@ -501,119 +454,7 @@ def peak_arr(sub, A, col, W):
             "peak_r_med": float(np.median(pr)), "share_last3": float((x > W - 3).mean())}
 
 
-def research_windows(df, adj, ma, spy, names=None):
-    """연구용(사이트 정의는 안 바꿈): 승자 판정 기간을 3·6·9·12·18·24개월로 바꿔 가며
-    '상승 시작점의 재무 특징이 얼마나 뚜렷한지' 비교 → data/research_windows.json
-    승자(W개월) = W개월 동안 월말 일봉 100일선이 매달 전달보다 높고 + W개월 수익률 > S&P500
-    재상승은 따로 셈, 앞 기간 = W개월 구간이 2020.12 안에 끝나는 시작 달, 뒤 기간 = 2021.1~"""
-    n = len(adj.index)
-    tks = list(adj.columns)
-    A = adj.values.astype(float)
-    M = ma.reindex(columns=tks).values.astype(float)
-    up = np.full_like(M, np.nan)
-    up[1:] = np.where(np.isfinite(M[1:]) & np.isfinite(M[:-1]), (M[1:] > M[:-1]).astype(float), np.nan)
-    col = {t: j for j, t in enumerate(tks)}
-    ii, jj = df["i"].values, np.array([col.get(t, -1) for t in df["tk"].values])
-    out = []
-    for W in RESEARCH_WINDOWS:
-        win = np.full(len(df), np.nan)
-        ok = (jj >= 0) & (ii + W < n - 1)
-        for r in np.where(ok)[0]:
-            i, j = ii[r], jj[r]
-            u = up[i + 1:i + W + 1, j]
-            if not np.isfinite(u).all() or not (np.isfinite(A[i, j]) and np.isfinite(A[i + W, j])):
-                continue
-            beat = A[i + W, j] / A[i, j] > spy[i + W] / spy[i]
-            win[r] = float(u.all() and beat)
-        d = df.assign(win=win)
-        lab = d[d["win"].notna()].sort_values(["tk", "i"]).reset_index(drop=True)
-        early_end = pd.Timestamp("2020-12-01") - pd.DateOffset(months=W)
-        per = np.where(lab["month"] <= early_end, "early", np.where(lab["month"] >= LATE_SIG_START, "late", ""))
-        lab["period"] = per
-        start = np.zeros(len(lab), bool)
-        epno = np.zeros(len(lab), int)
-        prev_tk, prev_i, prev_w, cnt = None, -99, 0, 0
-        for k, (tk, i, w) in enumerate(zip(lab["tk"].values, lab["i"].values, lab["win"].values)):
-            if tk != prev_tk:
-                cnt, prev_i, prev_w = 0, -99, 0
-            if w == 1 and not (prev_w == 1 and prev_i == i - 1):
-                cnt += 1
-                start[k], epno[k] = True, cnt
-            prev_tk, prev_i, prev_w = tk, i, w
-        lab["start"], lab["epno"] = start, epno
-        P = {"early": lab[lab["period"] == "early"], "late": lab[lab["period"] == "late"]}
-        S_ = {k: v[v["start"]] for k, v in P.items()}
-        gap = max(3, W)
-        base = {k: hit(v, gap=gap) for k, v in P.items()}
-        traits = []
-        for f in FEATURES:
-            best = None
-            for side in ("hi", "lo"):
-                row = {"key": f, "side": side, "text": trait_text(f, side)}
-                good = True
-                for p in ("early", "late"):
-                    b_ = P[p][P[p][f + "_r"].notna()]
-                    w_ = S_[p][S_[p][f + "_r"].notna()]
-                    if len(w_) < 30 or len(b_) < 300:
-                        good = False
-                        break
-                    sb = float(band_mask(b_, f, side).mean())
-                    row[p] = float(band_mask(w_, f, side).mean()) / sb if sb else None
-                if not good or row["early"] is None or row["late"] is None:
-                    continue
-                row["min"] = min(row["early"], row["late"])
-                if best is None or row["min"] > best["min"]:
-                    best = row
-            if best:
-                traits.append(best)
-        traits.sort(key=lambda r: -r["min"])
-        top = traits[:TOP_TRAITS]
-        combos = []
-        for kk in (2, 3):
-            for cb in combinations(top, kk):
-                row = {"text": [t["text"] for t in cb], "traits": [[t["key"], t["side"]] for t in cb]}
-                for p in P:
-                    m = np.ones(len(P[p]), bool)
-                    for t in cb:
-                        m &= band_mask(P[p], t["key"], t["side"])
-                    h_ = hit(P[p][m], gap=gap)
-                    row[p] = {x: h_.get(x) for x in ("n", "tickers", "rate", "lo", "hi")}
-                    row["lift_" + p] = (h_.get("rate") or 0) / base[p]["rate"] if base[p].get("rate") else None
-                okn = all((row[p]["n"] or 0) >= 100 for p in P)
-                row["min_lift"] = min(row["lift_early"] or 0, row["lift_late"] or 0) if okn else 0
-                row["both_above"] = bool(okn and row["early"]["lo"] > base["early"]["rate"] and row["late"]["lo"] > base["late"]["rate"])
-                combos.append(row)
-        combos.sort(key=lambda r: -r["min_lift"])
-        starts = lab[lab["start"]]
-        res = {"window": W, "episodes": int(len(starts)), "tickers": int(starts["tk"].nunique()),
-               "rerise": int((starts["epno"] >= 2).sum()),
-               "episodes_early": int(len(S_["early"])), "episodes_late": int(len(S_["late"])),
-               "early_end": early_end.strftime("%Y-%m"), "base": base,
-               "traits_top": traits[:5], "strong_traits": int(sum(t["min"] >= 1.2 for t in traits)),
-               "mid_traits": int(sum(t["min"] >= 1.1 for t in traits)),
-               "best_combo": combos[0] if combos else None, "combos": combos[:5],
-               "score": combos[0]["min_lift"] if combos else 0}
-        print("WINDOW", W, res["episodes"], json.dumps({k: res[k] for k in ("strong_traits", "mid_traits", "score")}),
-              [(t["text"], round(t["min"], 2)) for t in traits[:5]], flush=True)
-        out.append(res)
-    # 가장 뚜렷한 기간: 1위 조합이 두 기간 모두 기준선보다 확실히 높은(신뢰구간 하한 > 기준선) 기간 중 점수(두 기간 중 낮은 배수)가 가장 큰 것
-    best = max(out, key=lambda r: (bool(r["best_combo"] and r["best_combo"]["both_above"]), r["score"], r["strong_traits"]))
-    rj = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "windows": out,
-          "most_distinct": best["window"],
-          "note": "연구용 비교 — 사이트의 승자 정의(6개월)는 바꾸지 않음. 특징·조합은 같은 자료에서 고른 것이라 별도 검증이 아님"}
-
-    def clean(o):
-        if isinstance(o, dict):
-            return {k: clean(v) for k, v in o.items()}
-        if isinstance(o, (list, tuple)):
-            return [clean(v) for v in o]
-        if isinstance(o, (np.floating, np.integer)):
-            o = o.item()
-        if isinstance(o, float) and not math.isfinite(o):
-            return None
-        return o
-    with open(os.path.join(OUT, "research_windows.json"), "w") as f:
-        json.dump(clean(rj), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+M18 = 18  # '18개월 후보' 탭 기간
 
 
 OBS_TECH = {  # 상승 1개월 뒤에 볼 수 있는 주가·기술 지표
@@ -648,7 +489,7 @@ MAIN_RULES = {
 }
 
 
-def obs1_analysis(df, comps, adj, ma, spy, names, sic):
+def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
     """'상승 1개월 후 특징': 시작 달 s의 다음 달(o = s+1)에 보이는 모습으로 '그 W개월 구간이 승자인지' 맞히기 → data/obs1.json
     기준선 = 그달(o) 100일선이 올랐고 그달 수익률이 S&P500보다 높았던 모든 종목·월(1개월 뒤 투자자가 볼 수 있는 상태)"""
     n = len(adj.index)
@@ -814,6 +655,7 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic):
     with open(os.path.join(OUT, "obs1.json"), "w") as f:
         json.dump(clean({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                          "asof_month": months[-1].strftime("%Y-%m"), "basis_month": months[i_basis].strftime("%Y-%m"),
+                         **(extra or {}),
                          **out}), f, allow_nan=False, ensure_ascii=False,
                   separators=(",", ":"))
 
@@ -857,165 +699,14 @@ def main():
     for f in ("accr", "roic", "debt_chg", "ebit_ev"):
         df.loc[df[f].abs() > 5, f] = np.nan
     df = add_ranks(df, sic)
-
-    lab = df[df["win"].notna()].sort_values(["tk", "i"]).reset_index(drop=True)
-    lab["period"] = np.where(lab["month"] <= EARLY_SIG_END, "early",
-                             np.where(lab["month"] >= LATE_SIG_START, "late", ""))
-    now = df[df["i"] == df["i"].max()].reset_index(drop=True)
-
-    # 1단계: 상승의 시작점(에피소드) — 승자 조건을 만족하는 달이 연속되면 한 번의 상승(첫 달만 셈).
-    # 연속이 끊긴 뒤(바로 전달이 승자 조건을 만족하지 않음) 다시 만족하면, 간격과 상관없이 새 상승(재상승)으로 셈
-    start, epno = np.zeros(len(lab), bool), np.zeros(len(lab), int)
-    prev_tk, prev_i, prev_w, cnt = None, -99, 0, 0
-    for j, (tk, i, w) in enumerate(zip(lab["tk"].values, lab["i"].values, lab["win"].values)):
-        if tk != prev_tk:
-            cnt, prev_i, prev_w = 0, -99, 0
-        if w == 1 and not (prev_w == 1 and prev_i == i - 1):
-            cnt += 1
-            start[j], epno[j] = True, cnt
-        prev_tk, prev_i, prev_w = tk, i, w
-    lab["start"], lab["epno"] = start, epno
-    starts = lab[lab["start"]]
-    P = {"all": lab, "early": lab[lab["period"] == "early"], "late": lab[lab["period"] == "late"]}
-    S_ = {k: v[v["start"]] for k, v in P.items()}
-    base = {k: hit(v) for k, v in P.items()}
-    print("BASE", json.dumps(base))
-    winners = {"episodes": int(len(starts)), "tickers": int(starts["tk"].nunique()),
-               "by_year": {int(y): int(c) for y, c in starts.groupby(starts["month"].dt.year).size().items()},
-               "early": int(len(S_["early"])), "late": int(len(S_["late"])),
-               "peak": peak_dist(starts, no_dedup=True),
-               "med_r6": float(starts["r6"].median()), "med_spy6": float(starts["spy6"].median()),
-               "first": int((starts["epno"] == 1).sum()), "rerise": int((starts["epno"] >= 2).sum()),
-               "rerise_tickers": int(starts.loc[starts["epno"] >= 2, "tk"].nunique()),
-               "max_ep": int(starts["epno"].max()) if len(starts) else 0,
-               "ep_dist": {str(k): int(v) for k, v in starts["epno"].clip(upper=5).value_counts().sort_index().items()}}
-    ex = starts.sort_values("r6", ascending=False)
-    winners["examples"] = [{"tk": r["tk"], "name": names.get(r["tk"], ""), "start": r["month"].strftime("%Y-%m"),
-                            "r6": float(r["r6"]), "spy6": float(r["spy6"]), "sec": r["sec"],
-                            "mcap": float(r["mcap"])} for _, r in ex.head(150).iterrows()]
-    big = starts[starts["mcap"] >= 1e10].sort_values("month", ascending=False)  # 대형주 최근 사례
-    winners["recent_large"] = [{"tk": r["tk"], "name": names.get(r["tk"], ""), "start": r["month"].strftime("%Y-%m"),
-                                "r6": float(r["r6"]), "spy6": float(r["spy6"]), "sec": r["sec"]}
-                               for _, r in big.head(40).iterrows()]
-
-    # 2단계: 공통점 — 승자 시작점 중 업종 내 상위/하위 20%에 든 비율 vs 전체 종목·월 비율
-    traits = []
-    for f, (nm, unit) in FEATURES.items():
-        best = None
-        for side in ("hi", "lo"):
-            row = {"key": f, "side": side, "name": nm, "text": trait_text(f, side)}
-            ok = True
-            for p in ("all", "early", "late"):
-                b_ = P[p][P[p][f + "_r"].notna()]
-                w_ = S_[p][S_[p][f + "_r"].notna()]
-                if len(w_) < 30 or len(b_) < 300:
-                    ok = False
-                    break
-                sw, sb = float(band_mask(w_, f, side).mean()), float(band_mask(b_, f, side).mean())
-                row[p] = {"win_share": sw, "base_share": sb, "lift": sw / sb if sb else None, "n_win": int(len(w_))}
-            if not ok:
-                continue
-            row["min_lift"] = min(row["early"]["lift"], row["late"]["lift"])
-            row["consistent"] = bool(row["early"]["lift"] >= 1.1 and row["late"]["lift"] >= 1.1)
-            # 처음 오른 경우 vs 재상승(같은 종목 2번째 이후) — 시작점 특징이 다른지
-            for nm_, sub_ in (("first", starts[starts["epno"] == 1]), ("rerise", starts[starts["epno"] >= 2])):
-                w_ = sub_[sub_[f + "_r"].notna()]
-                b_ = lab[lab[f + "_r"].notna()]
-                if len(w_) >= 30:
-                    sw = float(band_mask(w_, f, side).mean())
-                    sb = float(band_mask(b_, f, side).mean())
-                    row[nm_] = {"win_share": sw, "lift": sw / sb if sb else None, "n_win": int(len(w_))}
-            row["med_win"] = float(starts[f].median()) if starts[f].notna().any() else None
-            row["med_all"] = float(lab[f].median()) if lab[f].notna().any() else None
-            row["pct"] = f in PCT
-            if best is None or row["min_lift"] > best["min_lift"]:
-                best = row
-        if best:
-            traits.append(best)
-    traits.sort(key=lambda r: -r["min_lift"])
-    sectors = []
-    for sec in sorted(lab["sec"].unique()):
-        row = {"sec": sec}
-        for p in ("all", "early", "late"):
-            sb = float((P[p]["sec"] == sec).mean())
-            sw = float((S_[p]["sec"] == sec).mean()) if len(S_[p]) else 0
-            row[p] = {"win_share": sw, "base_share": sb, "lift": sw / sb if sb else None}
-        row["min_lift"] = min(row["early"]["lift"] or 0, row["late"]["lift"] or 0)
-        sectors.append(row)
-    sectors.sort(key=lambda r: -r["min_lift"])
-
-    # 조합: 앞·뒤 기간 모두에서 배수 1.1 이상이던 상위 특징(최대 6개)으로 2~3개 조합
-    top = [t for t in traits if t["consistent"]][:TOP_TRAITS]
-    weak = len(top) < 2  # 두 기간 모두 1.1배 넘는 특징이 2개 미만이면 배수가 가장 큰 특징으로 대신(약함 표시)
-    if weak:
-        top = traits[:4]
-    combos = []
-    for kk in (2, 3):
-        for cb in combinations(top, kk):
-            m = {p: np.ones(len(P[p]), bool) for p in P}
-            mnow = np.ones(len(now), bool)
-            for t in cb:
-                for p in P:
-                    m[p] &= band_mask(P[p], t["key"], t["side"])
-                mnow &= band_mask(now, t["key"], t["side"])
-            row = {"traits": [[t["key"], t["side"]] for t in cb], "text": [t["text"] for t in cb],
-                   **{p: hit(P[p][m[p]]) for p in P}, "now_count": int(mnow.sum())}
-            ok = all(row[p].get("n", 0) >= 100 for p in ("early", "late"))
-            row["ok_n"] = ok
-            row["lift_early"] = row["early"].get("rate", 0) / base["early"]["rate"] if base["early"].get("rate") else None
-            row["lift_late"] = row["late"].get("rate", 0) / base["late"]["rate"] if base["late"].get("rate") else None
-            # 두 기간 모두 신뢰구간 하한이 기준선보다 높아야 '양쪽 모두 높음'
-            row["both_above"] = bool(ok and row["early"]["lo"] > base["early"]["rate"] and row["late"]["lo"] > base["late"]["rate"])
-            row["score"] = min(row["lift_early"] or 0, row["lift_late"] or 0) if ok else 0
-            combos.append(row)
-    combos.sort(key=lambda r: (not r["both_above"], -r["score"]))
-    combos = combos[:15]
-    for j, c in enumerate(combos):
-        c["id"] = f"C{j + 1}"
-    # 상위 조합 3개의 고점 시기·월별 표(분석용, 후보 목록은 '상승 1개월 후' 메인 규칙으로 obs1.json에서 만듦)
-    for c in combos[:3]:
-        m_all = np.ones(len(lab), bool)
-        for f, side in c["traits"]:
-            m_all &= band_mask(lab, f, side)
-        sub = lab[m_all]
-        c["peak_win"] = peak_dist(sub[sub["start"]], no_dedup=True)  # 이 조합으로 시작한 승자들의 고점 시기
-        c["peak_all"] = peak_dist(sub)                               # 이 조합 신호 전체
-        c["monthly"] = {p: monthly(sub[sub["period"] == p] if p != "all" else sub) for p in ("all", "early", "late")}
-    monthly_base = {p: monthly(P[p]) for p in ("all", "early", "late")}
+    df = df.drop(columns=[c for c in ("win", "win_ref", "beat", "r6", "spy6", "pathr", "paths", "pathm",
+                                      "peak_m", "peak_r", "ma_ups") if c in df])
     data_fix = {"shares_rejected": FIX["shares_rejected"], "shares_tickers": len(FIX["shares_tickers"]),
                 "implausible_rows": FIX["implausible_rows"], "yahoo_checked": len(YSH),
-                "rescaled_count": len(FIX["rescaled"]), "excluded_count": len(FIX["excluded"]),
-                "rescaled": FIX["rescaled"], "excluded": FIX["excluded"],
-                "implausible_tickers": dict(sorted(FIX["implausible_tickers"].items(), key=lambda z: -z[1])[:40]),
-                "top_mcap_now": [[r_["tk"], float(r_["mcap"])] for _, r_ in now.sort_values("mcap", ascending=False).head(25).iterrows()]}
-    res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-           "asof_month": now["month"].iloc[0].strftime("%Y-%m") if len(now) else None,
-           "period": {"from": FEAT_START.strftime("%Y-%m"), "early_end": EARLY_SIG_END.strftime("%Y-%m"),
-                      "late_from": LATE_SIG_START.strftime("%Y-%m"), "last_label": lab["month"].max().strftime("%Y-%m")},
-           "def": {"ma_method": ma_method, "window": H, "up_min": UP_MIN, "ref_min": REF_MIN, "gap": GAP, "band": BAND,
-                   "ma_label": "100일 이동평균(일봉)" if ma_method == "daily100" else "100일선 ≈ 5개월선 근사(월봉 5개월 평균)"},
-           "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now)),
-                        "labeled": int(len(lab))},
-           "base": base, "winners": winners, "traits_weak": weak, "top_traits": [[t["key"], t["side"]] for t in top], "traits": traits, "sectors": sectors, "combos": combos,
-           "monthly_base": monthly_base, "data_fix": data_fix,
-           "survivorship": survivorship(df),
-           "features": {k: {"name": v[0], "unit": v[1], "pct": k in PCT} for k, v in FEATURES.items()}}
-
-    def clean(o):
-        if isinstance(o, dict):
-            return {k: clean(v) for k, v in o.items()}
-        if isinstance(o, (list, tuple)):
-            return [clean(v) for v in o]
-        if isinstance(o, (np.floating, np.integer)):
-            o = o.item()
-        if isinstance(o, float) and not math.isfinite(o):
-            return None
-        return o
-    with open(os.path.join(OUT, "results.json"), "w") as f:
-        json.dump(clean(res), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"), default=lambda o: None)
-    print("done. winners", len(starts), "traits", len(traits), "combos", len(combos))
-    research_windows(df, adj, ma, spy, names)
-    obs1_analysis(df, comps, adj, ma, spy, names, sic)
+                "rescaled_count": len(FIX["rescaled"]), "excluded_count": len(FIX["excluded"])}
+    extra = {"ma_method": ma_method, "data_fix": data_fix, "survivorship": survivorship(df),
+             "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique())}}
+    obs1_analysis(df, comps, adj, ma, spy, names, sic, extra)
 
 
 if __name__ == "__main__":
