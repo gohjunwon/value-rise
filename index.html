@@ -40,7 +40,7 @@ ol li,ul li{margin:4px 0}
 <h1>가치 상승 초입 레이더</h1>
 <div class="sub" id="upd">불러오는 중…</div>
 
-<div class="warn"><b>먼저 읽어주세요.</b> 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 <b>‘200일선 2년 연속 상승’</b>(신호 뒤 24개월 동안 매달 말 200일 이동평균선이 전달보다 높음)이 나온 비율입니다. 같은 종목이 매달 반복해 세어지지 않도록 <b>12개월 간격의 독립 표본</b>만 셌고, 괄호 안은 90% 신뢰구간입니다. <span id="surv">지금 상장된 회사만 분석해(상장폐지·인수된 회사는 주가 자료가 없어 빠짐) 확률이 실제보다 높게 나옵니다.</span> 투자 판단의 참고 자료로만 써 주세요.</div>
+<div class="warn"><b>먼저 읽어주세요.</b> 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 <b>‘200일선 2년 상승’</b>(신호 뒤 24개월 중 22개월 이상 매달 말 200일 이동평균선이 전달보다 높고, 24개월 뒤 200일선이 신호 때보다 +20% 이상)이 나온 비율입니다. 같은 종목이 매달 반복해 세어지지 않도록 <b>12개월 간격의 독립 표본</b>만 셌고, 괄호 안은 90% 신뢰구간입니다. <span id="surv">지금 상장된 회사만 분석해(상장폐지·인수된 회사는 주가 자료가 없어 빠짐) 확률이 실제보다 높게 나옵니다.</span> 투자 판단의 참고 자료로만 써 주세요.</div>
 
 <div class="rule" id="tdef" style="font-size:14px"></div>
 <div class="warn" id="refwarn" style="display:none"></div>
@@ -64,7 +64,7 @@ ol li,ul li{margin:4px 0}
 </section>
 
 <section class="pane" id="common">
-<p class="sub">200일선이 2년 내내 오른 종목이 <b>오르기 시작한 달</b>의 재무 상태를 전체 종목과 비교했습니다. 막대는 각 지표를 5구간(낮음→높음)으로 나눴을 때 ‘200일선 2년 연속 상승’이 나온 비율입니다.</p>
+<p class="sub">200일선이 2년간 꾸준히 오른(22/24개월·+20%) 종목이 <b>오르기 시작한 달</b>의 재무 상태를 전체 종목과 비교했습니다. 막대는 각 지표를 5구간(낮음→높음)으로 나눴을 때 ‘200일선 2년 상승’이 나온 비율입니다.</p>
 <div class="feat" id="cf"></div>
 </section>
 
@@ -76,20 +76,20 @@ ol li,ul li{margin:4px 0}
 </section>
 
 <section class="pane" id="mon">
-<p class="sub">신호(조건 해당) 뒤 1~24개월 각 달에, 그때 주가가 신호 때보다 높았던 비율·S&amp;P500보다 더 올랐던 비율·수익률, 그리고 <b>그달 200일선이 올랐던 비율</b>과 <b>신호 뒤 그달까지 200일선이 한 번도 안 꺾인 비율</b>입니다(24개월째 값이 곧 ‘200일선 2년 연속 상승’ 확률). 같은 종목은 12개월 간격 독립 표본만 셌고, 2년 결과까지 나온 신호만 써서 모든 달의 표본이 같습니다.</p>
+<p class="sub">신호(조건 해당) 뒤 1~24개월 각 달에, 그때 주가가 신호 때보다 높았던 비율·S&amp;P500보다 더 올랐던 비율·수익률, 그리고 <b>그달 200일선이 올랐던 비율</b>과 <b>신호 뒤 그달까지 200일선이 한 번도 안 꺾인 비율</b>입니다(‘계속 상승’ 24개월째 값은 엄격한 참고 정의 24/24의 확률). 같은 종목은 12개월 간격 독립 표본만 셌고, 2년 결과까지 나온 신호만 써서 모든 달의 표본이 같습니다.</p>
 <div class="ctl"><select id="msel"></select><select id="mper"><option value="test">검증 기간 (2021.1~)</option><option value="train">학습 기간</option></select></div>
 <div id="mnote" class="sub" style="margin-bottom:6px"></div>
 <div class="tbl"><table id="mt" style="font-size:13px"></table></div>
 </section>
 
 <section class="pane" id="cmp">
-<p class="sub">고치기 전 사이트가 쓰던 규칙과 새로 찾은 규칙을 <b>새 목표(200일선 2년 연속 상승)·같은 검증 기간·같은 독립 표본·같은 통과 기준</b>으로 다시 잰 결과입니다. 새 규칙이 더 나쁘면 채택하지 않고 고치기 전 규칙을 계속 씁니다.</p>
+<p class="sub">고치기 전 사이트가 쓰던 규칙과 새로 찾은 규칙을 <b>새 목표(200일선 2년 상승, 22/24·+20%)·같은 검증 기간·같은 독립 표본·같은 통과 기준</b>으로 다시 잰 결과입니다. 새 규칙이 더 나쁘면 채택하지 않고 고치기 전 규칙을 계속 씁니다.</p>
 <div id="cmpsum"></div>
 <div class="tbl"><table id="ct"></table></div>
 </section>
 
 <section class="pane" id="ex">
-<p class="sub">지난 10년간 200일선이 2년 내내 오른 종목의 상승 시작 시점 재무 상태 (종목당 1회, 2년 수익률 순).</p>
+<p class="sub">지난 10년간 200일선이 2년간 꾸준히 오른(22/24개월·+20%) 종목의 상승 시작 시점 재무 상태 (종목당 1회, 2년 수익률 순).</p>
 <div class="tbl"><table id="et"></table></div>
 </section>
 
@@ -99,14 +99,14 @@ ol li,ul li{margin:4px 0}
 <li><b>대상</b>: NYSE·나스닥 등 미국 거래소 상장 전 종목 중 시가총액 3억 달러, 주가 3달러 이상.</li>
 <li><b>재무 데이터</b>: SEC EDGAR 공시(XBRL). 매월 말 기준, 그날까지 <b>실제로 공시된</b> 숫자만 사용해 미래 정보를 쓰지 않았습니다. 손익은 최근 4분기 합(TTM).</li>
 <li><b>주가</b>: Yahoo Finance 월봉, 배당·분할 수정주가.</li>
-<li><b>‘200일선 2년 연속 상승’(목표)</b>: 신호 뒤 24개월 동안 매달 말 200일 이동평균선이 전달 말보다 높았던 경우(24개월 중 24개월). <span id="mameth"></span> 신호 때의 200일선은 그날까지의 과거 주가만 씁니다. <b>참고 정의</b>(판정에는 안 씀): 24개월 중 22개월 이상 상승 + 24개월 뒤 200일선이 신호 때보다 +20% 이상. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
-<li><b>조건 찾기</b>: 목표는 ‘200일선 2년 연속 상승’ 확률과 S&amp;P500 초과 비율을 함께 높이는 것입니다. 후보는 미리 정한 지표 21개(매출 성장·가속, 영업이익률 개선, FCF 마진, ROIC, ROE, 부채 감소, 주식수 감소, 낮은 발생액, 매출총이익/자산, 6·12개월 주가 흐름, 52주 고점 근처·먼 곳, EV/EBIT·PSR·PBR 저평가, 대형·소형, 200일선 위 위치·기울기)를 <b>같은 달·같은 업종 안 순위</b>(상위/하위 30%·20%)로만 썼고, 1개 전부·2개 조합 전부·3개 조합은 상위 2개 조합 15개에만 더해 봤습니다(<span id="ntest">약 1,400</span>개 검사). 학습 기간(<span id="trp">2016.6~2018.12</span> 신호, 2년 결과는 2020.12까지)을 분기 1회 표본으로 줄이고 <b>앞 절반(~<span id="trm">2017.9</span>)과 뒤 절반 모두에서</b> 200일선 상승 확률과 S&amp;P500 초과 비율이 평균보다 좋았던 조합 중 상위 10개만 검증에 넘겼습니다. 검증 기간(2021.1~ 신호)에서 따로 확률을 쟀습니다. 학습 쪽 2년 결과가 검증 기간 주가와 겹치지 않도록 2019~2020년 신호는 학습·검증 어디에도 쓰지 않았습니다.</li>
+<li><b>‘200일선 2년 상승’(목표)</b>: 신호 뒤 24개월 중 <b>22개월 이상</b> 매달 말 200일 이동평균선이 전달 말보다 높았고, <b>24개월 뒤 200일선이 신호 때보다 +20% 이상</b>인 경우. <span id="mameth"></span> 신호 때의 200일선은 그날까지의 과거 주가만 씁니다. <b>참고(엄격) 정의</b>(판정에는 안 씀): 24개월 내내(24/24) 200일선 상승. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
+<li><b>조건 찾기</b>: 목표는 ‘200일선 2년 상승’ 확률과 S&amp;P500 초과 비율을 함께 높이는 것입니다. 후보는 미리 정한 지표 21개(매출 성장·가속, 영업이익률 개선, FCF 마진, ROIC, ROE, 부채 감소, 주식수 감소, 낮은 발생액, 매출총이익/자산, 6·12개월 주가 흐름, 52주 고점 근처·먼 곳, EV/EBIT·PSR·PBR 저평가, 대형·소형, 200일선 위 위치·기울기)를 <b>같은 달·같은 업종 안 순위</b>(상위/하위 30%·20%)로만 썼고, 1개 전부·2개 조합 전부·3개 조합은 상위 2개 조합 15개에만 더해 봤습니다(<span id="ntest">약 1,400</span>개 검사). 학습 기간(<span id="trp">2016.6~2018.12</span> 신호, 2년 결과는 2020.12까지)을 분기 1회 표본으로 줄이고 <b>앞 절반(~<span id="trm">2017.9</span>)과 뒤 절반 모두에서</b> 200일선 상승 확률과 S&amp;P500 초과 비율이 평균보다 좋았던 조합 중 상위 10개만 검증에 넘겼습니다. 검증 기간(2021.1~ 신호)에서 따로 확률을 쟀습니다. 학습 쪽 2년 결과가 검증 기간 주가와 겹치지 않도록 2019~2020년 신호는 학습·검증 어디에도 쓰지 않았습니다.</li>
 <li><b>독립 표본</b>: 같은 종목은 앞서 센 신호와 12개월 이상 떨어졌을 때만 다시 셉니다. 확률 옆 괄호는 윌슨 90% 신뢰구간입니다.</li>
 <li><b>검증 통과 기준</b>(새 규칙·고치기 전 규칙 모두 같은 기준): 독립 표본 100개·50종목 이상, 검증 ‘200일선 상승’ 확률이 전체 평균보다 3%p 이상 높고 신뢰구간 하한도 평균보다 높으며, 지금 전체 종목의 15% 이하만 해당하고, 학습→검증 확률이 크게 떨어지지 않은(과최적화 의심이 아닌) 조건. 여기에 더해 <b>여러 조건을 동시에 시험한 만큼 신뢰구간을 넓혀(본페로니 보정)</b> 그 하한도 평균보다 높아야 하고, 검증 <b>S&amp;P500 초과 비율이 평균보다 3%p 이상</b> 높으면서 그 보정 하한도 평균보다 높아야 하며, 학습 기간 S&amp;P500 초과 비율도 평균보다 높아야 통과입니다. 통과 조건이 없으면 가장 나았던 후보 1개만 ‘참고용’으로 보여 줍니다.</li>
 <li><b>S&amp;P500 초과</b>: 같은 2년 동안 SPY보다 더 오른 비율도 함께 보여 줍니다.</li>
 <li><b>갱신</b>: 매주 일요일 한 번. 월봉·분기 재무로 10년을 다시 분석하는 데 몇 시간이 걸리고, 결과가 주 단위보다 빨리 바뀌지 않기 때문입니다(다른 사이트의 30분 갱신에서 이 사이트만 예외).</li>
 </ol>
-<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 그사이 상장폐지·인수된 회사가 빠져 있습니다(생존 편향, 빠진 회사 수는 맨 위 안내 참고). 그래서 모든 확률이 실제보다 높게 나옵니다. 조건 정렬과 ‘최고’ 표시는 검증 결과를 보고 고른 것이라 그만큼 다시 낙관적입니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. 12개월 간격 독립 표본도 2년 결과가 일부 겹치므로 신뢰구간은 실제보다 약간 좁을 수 있습니다.</p>
+<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 그사이 상장폐지·인수된 회사가 빠져 있습니다(생존 편향, 빠진 회사 수는 맨 위 안내 참고). 그래서 모든 확률이 실제보다 높게 나옵니다. 조건 정렬과 ‘최고’ 표시는 검증 결과를 보고 고른 것이라 그만큼 다시 낙관적입니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. <span id="dfix"></span> 12개월 간격 독립 표본도 2년 결과가 일부 겹치므로 신뢰구간은 실제보다 약간 좁을 수 있습니다.</p>
 </div>
 </section>
 </div>
@@ -153,8 +153,9 @@ fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()})
 function render(){
  const b=D.base, best=D.rules.length?D.rules[0]:null, td=D.target_def;
  if(td){const ap=td.ma_method!='daily200';
-  document.getElementById('tdef').innerHTML=`<b>목표 정의</b>: ${td.main} · <span class="${ap?'neg':''}">${ap?'<b>200일선 ≈ 10개월선 근사</b>(일봉 자료를 받지 못해 월봉 10개월 평균으로 대신 계산)':'200일선은 일봉으로 계산한 진짜 200일 이동평균'}</span><br><span class="sub">${td.ref} — 참고 정의 기준선(검증): ${P(b.test.ref)}</span>`;
+  document.getElementById('tdef').innerHTML=`<b>목표 정의</b>: ${td.main} · <span class="${ap?'neg':''}">${ap?'<b>200일선 ≈ 10개월선 근사</b>(일봉 자료를 받지 못해 월봉 10개월 평균으로 대신 계산)':'200일선은 일봉으로 계산한 진짜 200일 이동평균'}</span><br><span class="sub">${td.ref} — 엄격 정의 기준선(검증): ${P(b.test.ref)}</span>`;
   document.getElementById('mameth').textContent=ap?'이번 분석은 일봉 자료가 없어 200일선 ≈ 10개월선(월봉 10개월 평균)으로 근사했습니다.':'200일선은 일봉 수정주가의 200거래일 평균이며, 각 달 마지막 거래일 값을 씁니다.'}
+ if(D.data_fix){const f=D.data_fix;document.getElementById('dfix').textContent=`주식수 자료 오류 정리: 직전 정상값 대비 5배 넘게 튄 주식수 ${f.shares_rejected}건(${f.shares_tickers}종목)은 버리고 직전 값을 썼고, 시가총액이 매출·자본의 100배를 넘는 말이 안 되는 달 ${f.implausible_rows.toLocaleString()}건(${Object.keys(f.implausible_tickers).length}종목 이상)은 분석에서 뺐습니다.`}
  if(D.search){document.getElementById('ntest').textContent=D.search.tested.toLocaleString()+(D.search.sector_neutral?'':' (업종 정보가 없어 같은 달 전체 순위 사용)')}
  document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 분석 ${D.period.features_from}~${D.period.last_label} 시작 시점`;
  const c=[['분석 종목',D.universe.tickers.toLocaleString()+'개'],['종목·월 표본',D.universe.rows.toLocaleString()],
@@ -174,7 +175,7 @@ function render(){
   <div class="row">
    <div><span class="sub">검증 200일선 상승 (90% 범위)</span><br><span class="big">${P(r.test.steady)}</span> <span class="sub">${P(r.test.steady_lo)}~${P(r.test.steady_hi)}</span></div>
    <div><span class="sub">학습 200일선 상승</span><br><b>${P(r.train.steady)}</b></div>
-   <div><span class="sub">참고 정의(22/24·+20%)</span><br><b>${P(r.test.ref)}</b> <span class="sub">기준 ${P(D.base.test.ref)}</span></div>
+   <div><span class="sub">참고: 엄격 24/24</span><br><b>${P(r.test.ref)}</b> <span class="sub">기준 ${P(D.base.test.ref)}</span></div>
    <div><span class="sub">검증 2년 뒤 상승</span><br><b>${P(r.test.up2)}</b></div>
    <div><span class="sub">검증 S&P500 초과</span><br><b>${P(r.test.beat)}</b></div>
    <div><span class="sub">검증 2년 수익 중앙값</span><br><b>${P(r.test.med_r24)}</b></div>

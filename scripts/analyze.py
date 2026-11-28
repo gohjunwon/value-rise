@@ -1,8 +1,8 @@
 """10년 백테스트: '200일 이동평균선이 2년 내내 오른' 종목의 상승 초입 재무 공통점 찾기 → data/results.json
 
-목표(성공) 정의 — 2026-11-28 사용자 요청으로 변경
-- 신호 뒤 24개월 동안 매달 말 200일선이 전달 말보다 높음(24개월 중 24개월)
-- 참고 정의: 24개월 중 22개월 이상 상승 + 24개월 뒤 200일선이 신호 때보다 +20% 이상
+목표(성공) 정의 — 2026-11-28 사용자 요청으로 변경(2안 선택)
+- 신호 뒤 24개월 중 22개월 이상 매달 말 200일선이 전달 말보다 높고, 24개월 뒤 200일선이 신호 때보다 +20% 이상
+- 참고(엄격) 정의: 24개월 내내(24/24) 200일선 상승
 - 200일선은 일봉(work/ma200.csv)으로 계산, 없으면 월봉 10개월 평균으로 근사(사이트에 표시)
 - 신호 시점 200일선은 그날까지의 과거 주가만 사용
 
@@ -38,7 +38,7 @@ OLD_RULES = {
     "옛R11": [("roe", ">=", 0.32043291024478693)],
 }
 FEAT_START = pd.Timestamp("2016-06-01")
-REF_UP_MIN, REF_GAIN = 22, 0.20  # 참고 정의: 24개월 중 22개월 이상 상승 + 200일선 +20% 이상
+REF_UP_MIN, REF_GAIN = 22, 0.20  # 주 정의: 24개월 중 22개월 이상 상승 + 200일선 +20% 이상
 MIN_MCAP, MIN_PX = 3e8, 3.0
 
 FEATURES = {  # key: (한국어 이름, 단위, 좋은 방향 설명용)
@@ -137,6 +137,41 @@ def g(a, b):
     return a[2] / b[2] - 1
 
 
+FIX = {"shares_rejected": 0, "shares_tickers": [], "implausible_rows": 0, "implausible_tickers": {}}
+
+
+def clean_shares(pts, split_after):
+    """주식수 이상값 제거(시점 기준: 앞서 공시된 값만 보고 판단).
+    분할을 보정한 주식수가 직전 정상값 3개의 중앙값 대비 5배 넘게 늘거나 1/5 아래로 줄면 버리고 직전 정상값을 계속 씀.
+    다만 버린 값이 3번 연속 서로 비슷하면(1.5배 이내) 실제 변화로 보고 받아들임"""
+    pts = sorted([p for p in pts if p[2] is not None and p[2] > 0], key=lambda p: (p[1], p[0]))
+    ok, pend, bad = [], [], 0
+    for e, f, v in pts:
+        adjv = v * split_after(pd.Timestamp(e))
+        if len(ok) == 0:
+            ok.append((e, f, v, adjv))
+            continue
+        med = float(np.median([q[3] for q in ok[-3:]]))
+        r = adjv / med if med > 0 else 1
+        if 0.2 <= r <= 5:
+            ok.append((e, f, v, adjv))
+            pend = []
+            continue
+        pend.append((e, f, v, adjv))
+        bad += 1
+        if len(pend) >= 3 and max(q[3] for q in pend[-3:]) <= 1.5 * min(q[3] for q in pend[-3:]):
+            ok.extend(pend[-3:])
+            bad -= 3
+            pend = []
+    # 첫 값이 이상값인 경우: 첫 값이 그다음 정상값들(최대 3개) 중앙값과 5배 넘게 차이 나면 버림
+    if len(ok) >= 3:
+        med = float(np.median([q[3] for q in ok[1:4]]))
+        if med > 0 and not (0.2 <= ok[0][3] / med <= 5):
+            ok = ok[1:]
+            bad += 1
+    return [(e, f, v) for e, f, v, _ in ok], bad
+
+
 def build_rows(comps, adj, close, splits, spy, ma):
     months = adj.index
     today = pd.Timestamp(datetime.now(timezone.utc).date())
@@ -156,12 +191,17 @@ def build_rows(comps, adj, close, splits, spy, ma):
         fut = np.ones(n)  # fut[i] = prod(sp[i+1:])
         for i in range(n - 2, -1, -1):
             fut[i] = fut[i + 1] * sp[i + 1]
-        S = {k: Series(c.get(k, [])) for k in ("rev", "ni", "op", "gp", "ocf", "capex", "eq", "liab", "shares",
+        S = {k: Series(c.get(k, [])) for k in ("rev", "ni", "op", "gp", "ocf", "capex", "eq", "liab",
                                                    "assets", "debt", "cash")}
 
         def split_after(date):  # date 이후 현재까지 분할 배수
             j = months.searchsorted(date, side="right")
             return fut[j - 1] if j > 0 else fut[0] * sp[0]
+        sh_pts, nbad = clean_shares(c.get("shares", []), split_after)
+        if nbad:
+            FIX["shares_rejected"] += nbad
+            FIX["shares_tickers"].append(tk)
+        S["shares"] = Series(sh_pts)
 
         for i in range(n):
             m = months[i]
@@ -178,6 +218,12 @@ def build_rows(comps, adj, close, splits, spy, ma):
             mcap = px_now_basis * sh_now_basis
             raw_px = cl[i] * fut[i]
             if not (mcap >= MIN_MCAP and raw_px >= MIN_PX):
+                continue
+            # 시가총액이 말이 안 되는 경우(주식수 자료 오류 추정): 매출의 100배 넘고 자본의 100배도 넘으면 그 달 제외
+            eq0 = S["eq"].asof(t, fresh=500)
+            if mcap > 1e10 and rev[2] > 0 and mcap / rev[2] > 100 and (eq0 is None or eq0[2] <= 0 or mcap / eq0[2] > 100):
+                FIX["implausible_rows"] += 1
+                FIX["implausible_tickers"][tk] = FIX["implausible_tickers"].get(tk, 0) + 1
                 continue
             E = rev[0]
             ly = E - timedelta(days=365)
@@ -278,8 +324,9 @@ def build_rows(comps, adj, close, splits, spy, ma):
                 ups = int((np.diff(mw) > 0).sum())
                 r["ma_ups"] = ups
                 r["pathm"] = np.diff(mw) > 0                      # 1~24개월 각 달 200일선 상승 여부
-                r["steady"] = bool(ups == H)                        # 24개월 내내 200일선 상승
-                r["steady_ref"] = bool(ups >= REF_UP_MIN and mw[-1] / mw[0] - 1 >= REF_GAIN)
+                # 2026-11-28 사용자 선택(2안): 주 정의 = 24개월 중 22개월 이상 상승 + 24개월 뒤 200일선 +20% 이상
+                r["steady"] = bool(ups >= REF_UP_MIN and mw[-1] / mw[0] - 1 >= REF_GAIN)
+                r["steady_ref"] = bool(ups == H)                    # 참고: 24개월 내내 200일선 상승(24/24)
                 r["ma_gain"] = float(mw[-1] / mw[0] - 1)
             rows.append(r)
     df = pd.DataFrame(rows)
@@ -627,7 +674,7 @@ def main():
     rules, seen_rules = [], set()
     found, n_tested, n_ok = search(train)
     print("SEARCH tested", n_tested, "train-ok", n_ok, "finalists", len(found))
-    for target, label in (("steady", "200일선 2년 연속 상승 + S&P500 초과"),):
+    for target, label in (("steady", "200일선 2년 상승(22/24·+20%) + S&P500 초과"),):
         for rule in found:
             if rule in seen_rules:
                 continue
@@ -808,8 +855,13 @@ def main():
            "monthly_base": monthly_base, "ref_rule": ref_rule, "ref_picks": ref_picks,
            "target_def": {"ma_method": ma_method,
                           "ma_label": "200일 이동평균(일봉)" if ma_method == "daily200" else "200일선 ≈ 10개월선 근사(월봉 10개월 평균)",
-                          "main": "신호 뒤 24개월 동안 매달 말 200일선이 전달 말보다 높음(24/24)",
-                          "ref": f"참고: 24개월 중 {REF_UP_MIN}개월 이상 상승 + 24개월 뒤 200일선 +{int(REF_GAIN * 100)}% 이상"},
+                          "main": f"신호 뒤 24개월 중 {REF_UP_MIN}개월 이상 매달 말 200일선이 전달보다 높고, 24개월 뒤 200일선이 신호 때보다 +{int(REF_GAIN * 100)}% 이상",
+                          "ref": "참고(엄격): 24개월 내내(24/24) 200일선 상승"},
+           "data_fix": {"shares_rejected": FIX["shares_rejected"], "shares_tickers": len(FIX["shares_tickers"]),
+                        "shares_examples": FIX["shares_tickers"][:40], "implausible_rows": FIX["implausible_rows"],
+                        "implausible_tickers": dict(sorted(FIX["implausible_tickers"].items(), key=lambda z: -z[1])[:40]),
+                        "top_mcap_now": [[r_["tk"], float(r_["mcap"]), float(r_["ps"]) if pd.notna(r_.get("ps")) else None]
+                                         for _, r_ in now.sort_values("mcap", ascending=False).head(25).iterrows()]},
            "search": {"cands": [[f, d] for f, d in CANDS], "levels": list(RANK_LEVELS), "tested": n_tested,
                       "train_ok": n_ok, "finalists": len(found), "k_test": K_TEST, "z_adj": Z_ADJ,
                       "sector_neutral": bool(sic), "sic_count": len(sic)},
