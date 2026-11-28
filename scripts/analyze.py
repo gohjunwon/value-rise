@@ -680,6 +680,180 @@ def research_windows(df, adj, ma, spy, names=None):
         json.dump(clean(rj), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
 
 
+OBS_TECH = {  # 상승 1개월 뒤에 볼 수 있는 주가·기술 지표
+    "ret1_x": ("최근 1개월 S&P500 대비 초과수익", "%p"),
+    "ma_slope1": ("100일선 1개월 기울기", "%"),
+    "d100": ("주가의 100일선 위 거리", "%"),
+    "d200": ("주가의 200일선 위 거리", "%"),
+    "mom3": ("최근 3개월 주가 수익률", "%"),
+    "vratio": ("1개월 거래량 ÷ 직전 6개월 평균", "배"),
+    "vol12": ("12개월 변동성", "%"),
+}
+OBS_BOOL = {"new52": "그달 52주 신고가", "earn": "그달 실적(분기보고서) 공시"}
+
+
+def obs_mask(d, key, side):
+    if side == "yes":
+        return (d[key] == 1).fillna(False).values
+    return band_mask(d, key, side)
+
+
+def obs_text(key, side):
+    if side == "yes":
+        return OBS_BOOL[key]
+    nm = OBS_TECH[key][0] if key in OBS_TECH else FEATURES[key][0]
+    return f"{nm} 업종 내 {'상위' if side == 'hi' else '하위'} {int(BAND * 100)}%"
+
+
+def obs1_analysis(df, comps, adj, ma, spy, names, sic):
+    """'상승 1개월 후 특징': 시작 달 s의 다음 달(o = s+1)에 보이는 모습으로 '그 W개월 구간이 승자인지' 맞히기 → data/obs1.json
+    기준선 = 그달(o) 100일선이 올랐고 그달 수익률이 S&P500보다 높았던 모든 종목·월(1개월 뒤 투자자가 볼 수 있는 상태)"""
+    n = len(adj.index)
+    tks = list(adj.columns)
+    col = {t: j for j, t in enumerate(tks)}
+    A = adj.values.astype(float)
+    M = ma.reindex(columns=tks).values.astype(float)
+    rd = lambda fn: pd.read_csv(os.path.join(WORK, fn), index_col=0, parse_dates=True).reindex(index=adj.index, columns=tks)
+    M2 = rd("ma200.csv").values.astype(float) if os.path.exists(os.path.join(WORK, "ma200.csv")) else np.full_like(A, np.nan)
+    V = rd("vol.csv").values.astype(float) if os.path.exists(os.path.join(WORK, "vol.csv")) else np.full_like(A, np.nan)
+    up = np.full_like(M, np.nan)
+    up[1:] = np.where(np.isfinite(M[1:]) & np.isfinite(M[:-1]), (M[1:] > M[:-1]).astype(float), np.nan)
+    # 실적 공시 달: 매출(TTM) 자료의 공시일이 있는 달
+    months = adj.index
+    filed = {}
+    for c in comps:
+        tk = c["tickers"][0].replace(".", "-")
+        fm = set()
+        for e, f, v in c.get("rev", []):
+            k = months.searchsorted(pd.Timestamp(f).to_period("M").to_timestamp())
+            fm.add(int(k))
+        filed[tk] = fm
+    d = df.copy()
+    o = d["i"].values
+    j = np.array([col.get(t, -1) for t in d["tk"].values])
+    okj = j >= 0
+    jj = np.where(okj, j, 0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        a0, a1 = A[o, jj], A[o - 1, jj]
+        ret1 = a0 / a1 - 1
+        sret1 = spy[o] / spy[o - 1] - 1
+        d["ret1_x"] = ret1 - sret1
+        d["ma_slope1"] = M[o, jj] / M[o - 1, jj] - 1
+        d["d100"] = a0 / M[o, jj] - 1
+        d["d200"] = a0 / M2[o, jj] - 1
+        d["mom3"] = a0 / A[o - 3, jj] - 1
+        vprev = np.vstack([V[o - k, jj] for k in range(1, 7)])
+        d["vratio"] = V[o, jj] / np.nanmean(vprev, axis=0)
+    d["new52"] = (d["hi52"] >= -1e-9).astype(float)
+    d["earn"] = [float(i in filed.get(t, ())) for t, i in zip(d["tk"].values, o)]
+    d["cond"] = okj & (up[o, jj] == 1) & (ret1 > sret1)
+    # 새 기술 지표의 업종 내 순위
+    for f in OBS_TECH:
+        if f + "_r" in d:
+            continue
+        x = d[f].replace([np.inf, -np.inf], np.nan)
+        d[f] = x
+        r_all = d.groupby("month")[f].rank(pct=True)
+        if sic:
+            gs = d.groupby(["month", "sec"])[f]
+            d[f + "_r"] = gs.rank(pct=True).where(gs.transform("count") >= 15, r_all)
+        else:
+            d[f + "_r"] = r_all
+    now = d[(d["i"] == d["i"].max()) & d["cond"]]
+    trait_keys = [(k, side) for k in list(FEATURES) + list(OBS_TECH) for side in ("hi", "lo")] + [(k, "yes") for k in OBS_BOOL]
+    out = {}
+    for W in (6, M18):
+        s_ = o - 1
+        win = np.full(len(d), np.nan)
+        ok = d["cond"].values & (s_ + W < n - 1)
+        for r in np.where(ok)[0]:
+            sv, jv = s_[r], jj[r]
+            u = up[sv + 1:sv + W + 1, jv]
+            if not np.isfinite(u).all() or not (np.isfinite(A[sv, jv]) and np.isfinite(A[sv + W, jv])):
+                continue
+            win[r] = float(u.all() and A[sv + W, jv] / A[sv, jv] > spy[sv + W] / spy[sv])
+        lab = d.assign(win=win)
+        lab = lab[lab["win"].notna()].reset_index(drop=True)
+        smonth = months[lab["i"].values - 1]
+        early_end = pd.Timestamp("2020-12-01") - pd.DateOffset(months=W)
+        lab["period"] = np.where(smonth <= early_end, "early", np.where(smonth >= LATE_SIG_START, "late", ""))
+        P = {"early": lab[lab["period"] == "early"], "late": lab[lab["period"] == "late"]}
+        gap = W
+        base = {k: hit(v, gap=gap) for k, v in P.items()}
+        raw_base = {k: float(v["win"].mean()) for k, v in P.items()}
+        traits = []
+        for key, side in trait_keys:
+            if side != "yes" and key + "_r" not in lab:
+                continue
+            row = {"key": key, "side": side, "text": obs_text(key, side)}
+            good = True
+            for p in P:
+                m = obs_mask(P[p], key, side)
+                if m.sum() < 200:
+                    good = False
+                    break
+                row[p] = float(P[p]["win"].values[m].mean()) / raw_base[p] if raw_base[p] else None
+                row["n_" + p] = int(m.sum())
+            if not good or not row["early"] or not row["late"]:
+                continue
+            row["min"] = min(row["early"], row["late"])
+            row["tech"] = key in OBS_TECH or key in OBS_BOOL
+            traits.append(row)
+        # 같은 지표의 상위·하위 중 더 나은 쪽만
+        best_by = {}
+        for t in traits:
+            if t["key"] not in best_by or t["min"] > best_by[t["key"]]["min"]:
+                best_by[t["key"]] = t
+        traits = sorted(best_by.values(), key=lambda r: -r["min"])
+        top = traits[:TOP_TRAITS]
+        combos = []
+        for kk in (2, 3):
+            for cb in combinations(top, kk):
+                row = {"text": [t["text"] for t in cb], "traits": [[t["key"], t["side"]] for t in cb]}
+                for p in P:
+                    m = np.ones(len(P[p]), bool)
+                    for t in cb:
+                        m &= obs_mask(P[p], t["key"], t["side"])
+                    h_ = hit(P[p][m], gap=gap)
+                    row[p] = {x: h_.get(x) for x in ("n", "tickers", "rate", "lo", "hi")}
+                    row["lift_" + p] = (h_.get("rate") or 0) / base[p]["rate"] if base[p].get("rate") else None
+                okn = all((row[p]["n"] or 0) >= 100 for p in P)
+                row["min_lift"] = min(row["lift_early"] or 0, row["lift_late"] or 0) if okn else 0
+                row["both_above"] = bool(okn and row["early"]["lo"] > base["early"]["rate"] and row["late"]["lo"] > base["late"]["rate"])
+                combos.append(row)
+        combos.sort(key=lambda r: (not r["both_above"], -r["min_lift"]))
+        best = combos[0] if combos else None
+        picks = []
+        if best:
+            m = np.ones(len(now), bool)
+            for k_, sd in best["traits"]:
+                m &= obs_mask(now, k_, sd)
+            for _, r in now[m].sort_values("mcap", ascending=False).iterrows():
+                picks.append({"tk": r["tk"], "name": names.get(r["tk"], ""), "sec": r["sec"],
+                              "f": {k: (None if pd.isna(r.get(k)) else float(r[k])) for k in
+                                    ("ret1_x", "ma_slope1", "d100", "mom6", "rev_g", "op_m", "mcap")}})
+        out[str(W)] = {"window": W, "base": base, "n_cond_now": int(len(now)), "traits": traits[:12],
+                       "combos": combos[:8], "best": best, "picks": picks,
+                       "has_vol": bool(np.isfinite(V).any()), "has_ma200": bool(np.isfinite(M2).any())}
+        print("OBS1", W, json.dumps({k: base[k].get("rate") for k in base}), [(t["text"], round(t["min"], 2)) for t in traits[:5]],
+              best and best["text"], best and best["min_lift"], len(picks), flush=True)
+
+    def clean(x):
+        if isinstance(x, dict):
+            return {k: clean(v) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return [clean(v) for v in x]
+        if isinstance(x, (np.floating, np.integer)):
+            x = x.item()
+        if isinstance(x, float) and not math.isfinite(x):
+            return None
+        return x
+    with open(os.path.join(OUT, "obs1.json"), "w") as f:
+        json.dump(clean({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+                         "asof_month": months[-1].strftime("%Y-%m"), **out}), f, allow_nan=False, ensure_ascii=False,
+                  separators=(",", ":"))
+
+
 def main():
     with gzip.open(os.path.join(WORK, "fundamentals.json.gz"), "rt") as f:
         comps = json.load(f)
@@ -884,6 +1058,7 @@ def main():
         json.dump(clean(res), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"), default=lambda o: None)
     print("done. winners", len(starts), "traits", len(traits), "combos", len(combos), "picks", len(picks))
     research_windows(df, adj, ma, spy, names)
+    obs1_analysis(df, comps, adj, ma, spy, names, sic)
 
 
 if __name__ == "__main__":

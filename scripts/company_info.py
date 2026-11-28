@@ -22,6 +22,12 @@ def tickers():
         tk |= {p["tk"] for p in m.get("combo_picks", []) + m.get("score_picks", [])}
     except Exception:
         pass
+    try:
+        o = json.load(open(os.path.join(OUT, "obs1.json")))
+        for w in ("6", "18"):
+            tk |= {p["tk"] for p in (o.get(w) or {}).get("picks", [])}
+    except Exception:
+        pass
     return sorted(tk)
 
 

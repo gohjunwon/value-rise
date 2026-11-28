@@ -1,5 +1,7 @@
-"""일봉으로 진짜 100일 이동평균선을 계산해 월말 값만 저장
-work/ma100.csv : 각 달 마지막 거래일의 100일 이동평균(수정주가 기준, 그날까지의 과거 100거래일만 사용)
+"""일봉으로 진짜 100일·200일 이동평균선과 월 거래량을 계산해 월말 값만 저장
+work/ma100.csv : 각 달 마지막 거래일의 100일 이동평균(수정주가, 그날까지의 과거 100거래일만 사용)
+work/ma200.csv : 같은 방식의 200일 이동평균
+work/vol.csv   : 각 달 거래량 합계
 월봉(adj.csv)과 같은 형식(행=월, 열=티커). 실패하면 분석은 5개월선 근사로 넘어감
 """
 import os, sys, time
@@ -7,29 +9,39 @@ import pandas as pd
 import yfinance as yf
 
 WORK = "work"
-START = "2015-06-01"  # 2016년 초부터 100거래일이 쌓이도록
-WIN = 100
+START = "2015-03-01"  # 2016년 초부터 200거래일이 쌓이도록
 os.makedirs(os.path.join(WORK, "yfcache"), exist_ok=True)
 yf.set_tz_cache_location(os.path.join(WORK, "yfcache"))
 
 
-def monthly_ma(px):
+def to_month(x, how):
+    x.index = x.index.to_period("M").to_timestamp()
+    g = x.groupby(level=0)
+    return g.last() if how == "last" else g.sum(min_count=1)
+
+
+def monthly(px, vol):
     idx = pd.to_datetime(px.index)
     if idx.tz is not None:
         idx = idx.tz_convert(None)
     px.index = idx
     px = px.astype(float).sort_index()
-    ma = px.rolling(WIN, min_periods=WIN).mean()
-    ma = ma.where(px.notna())  # 그날 거래가 없으면 값 없음
-    ma.index = ma.index.to_period("M").to_timestamp()
-    return ma.groupby(level=0).last()
+    out = {}
+    for w in (100, 200):
+        ma = px.rolling(w, min_periods=w).mean().where(px.notna())  # 그날 거래가 없으면 값 없음
+        out[w] = to_month(ma, "last")
+    if vol is not None:
+        vol = vol.astype(float)
+        vol.index = idx
+        out["vol"] = to_month(vol.sort_index(), "sum")
+    return out
 
 
 def main():
     adj = pd.read_csv(os.path.join(WORK, "adj.csv"), index_col=0, nrows=1)
     tickers = list(adj.columns)
     print("tickers:", len(tickers), flush=True)
-    out, B = [], 120
+    res, B = {100: [], 200: [], "vol": []}, 120
     t0 = time.time()
     for i in range(0, len(tickers), B):
         chunk = tickers[i:i + B]
@@ -38,11 +50,15 @@ def main():
                 df = yf.download(chunk, start=START, interval="1d", auto_adjust=False, actions=False,
                                  progress=False, threads=True, group_by="column")
                 if isinstance(df.columns, pd.MultiIndex):
-                    px = df["Adj Close"] if "Adj Close" in df.columns.get_level_values(0) else None
+                    lv = df.columns.get_level_values(0)
+                    px = df["Adj Close"] if "Adj Close" in lv else None
+                    vol = df["Volume"] if "Volume" in lv else None
                 else:
                     px = df[["Adj Close"]].rename(columns={"Adj Close": chunk[0]}) if "Adj Close" in df else None
+                    vol = df[["Volume"]].rename(columns={"Volume": chunk[0]}) if "Volume" in df else None
                 if px is not None and len(px):
-                    out.append(monthly_ma(px))
+                    for k, v in monthly(px, vol).items():
+                        res[k].append(v)
                 break
             except Exception as ex:
                 print("retry", i, ex, flush=True)
@@ -51,16 +67,20 @@ def main():
         if time.time() - t0 > 3600:
             print("시간 초과 — 받은 만큼만 저장")
             break
-    if not out:
+    if not res[100]:
         sys.exit("일봉을 받지 못함")
-    ma = pd.concat(out, axis=1)
-    ma = ma.T.groupby(level=0).last().T
-    ok = int(ma.notna().any().sum())
-    print("ma100 tickers with data:", ok, "/", len(tickers))
-    if ok < 0.7 * len(tickers):
-        sys.exit("일봉 받은 종목이 너무 적음 — 저장 안 함(5개월선 근사 사용)")
-    ma.to_csv(os.path.join(WORK, "ma100.csv"))
-    print("saved ma100.csv", ma.shape)
+    for k, fn in ((100, "ma100.csv"), (200, "ma200.csv"), ("vol", "vol.csv")):
+        if not res[k]:
+            continue
+        x = pd.concat(res[k], axis=1)
+        x = x.T.groupby(level=0).last().T
+        ok = int(x.notna().any().sum())
+        print(fn, "tickers with data:", ok, "/", len(tickers))
+        if ok < 0.7 * len(tickers):
+            print("받은 종목이 너무 적어 저장 안 함:", fn)
+            continue
+        x.to_csv(os.path.join(WORK, fn))
+        print("saved", fn, x.shape)
 
 
 if __name__ == "__main__":

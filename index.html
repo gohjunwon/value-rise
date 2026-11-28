@@ -63,6 +63,7 @@ td.desc{white-space:normal;min-width:260px;max-width:420px;text-align:left;font-
 <div class="ctl"><select id="pc"></select><input id="q" placeholder="티커·회사명 검색"></div>
 <div id="pcinfo" class="sub" style="margin-bottom:8px"></div>
 <div class="tbl"><table id="pt"></table></div>
+<h2>상승 1개월 후 특징 (6개월 기준)</h2><div id="obs6"></div>
 </section>
 
 <section class="pane" id="traits">
@@ -102,6 +103,7 @@ td.desc{white-space:normal;min-width:260px;max-width:420px;text-align:left;font-
 <h2>월별 표 (신호 뒤 1~18개월)</h2>
 <div class="ctl"><select id="m18ms"></select></div><div id="m18mn" class="sub" style="margin-bottom:6px"></div>
 <div class="tbl"><table id="m18mt" style="font-size:13px"></table></div>
+<h2>상승 1개월 후 특징 (18개월 기준)</h2><div id="obs18"></div>
 </section>
 
 <section class="pane" id="rw">
@@ -141,8 +143,8 @@ const ADD=(m,k)=>{if(!m||k==null)return '–';const [y,mo]=m.split('-').map(Numb
 const PEAK=pk=>pk&&pk.med!=null?`${ADD(D.asof_month,pk.p25)}~${ADD(D.asof_month,pk.p75)} <span class="sub">(중앙 ${Math.round(pk.med)}개월 뒤·6개월 안 ${P(pk.share_in6)}·n${pk.n})</span>`:'–';
 const fm=m=>m?m.replace('-','.'):'';
 let D, CK={}, CA={};
-fetch('data/company_kr.json?'+Date.now()).then(r=>r.json()).then(x=>{CK=x;if(D)drawPicks();if(M18)drawM18()}).catch(()=>{});
-fetch('data/company_auto.json?'+Date.now()).then(r=>r.json()).then(x=>{CA=x;if(D)drawPicks();if(M18)drawM18()}).catch(()=>{});
+fetch('data/company_kr.json?'+Date.now()).then(r=>r.json()).then(x=>{CK=x;if(D)drawPicks();if(M18)drawM18();if(typeof OBS!=='undefined'&&OBS)drawObs()}).catch(()=>{});
+fetch('data/company_auto.json?'+Date.now()).then(r=>r.json()).then(x=>{CA=x;if(D)drawPicks();if(M18)drawM18();if(typeof OBS!=='undefined'&&OBS)drawObs()}).catch(()=>{});
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CN=p=>{const k=CK[p.tk];return esc((k&&k.name_kr)||p.name.slice(0,28))+(k&&k.name_kr?`<br><span class="sub">${esc(p.name.slice(0,28))}</span>`:'')};
 const DESC=tk=>{const k=CK[tk],a=CA[tk];if(k)return `<b>${esc(k.what)}</b>${k.edge?' '+esc(k.edge):''}`;if(a&&(a.summary_ko||a.summary_en))return `${esc(a.summary_ko||a.summary_en)} <span class="sub">(자동 ${a.summary_ko?'번역':'원문'})</span>`;return '<span class="sub">설명 준비 중</span>'};
@@ -246,6 +248,21 @@ function drawM18Mon(){
  document.getElementById('m18mt').innerHTML=h;
 }
 fetch('data/m18.json?'+Date.now()).then(r=>r.json()).then(x=>{M18=x;drawM18()}).catch(()=>{document.getElementById('m18sum').innerHTML='<p class="sub">다음 분석 뒤에 나옵니다.</p>'});
+let OBS=null;
+function drawObs(){
+ if(!OBS)return;
+ for(const W of ['6','18']){const o=OBS[W],el=document.getElementById('obs'+W);if(!o||!el)continue;
+  const b=o.base,c=o.best;const hr=x=>x&&x.n?`${P(x.rate)} <span class="sub">(${P(x.lo)}~${P(x.hi)})</span>`:'–';
+  let h=`<p class="sub"><b>읽기 전용 분석.</b> 상승이 시작된 다음 달(1개월 뒤)에 투자자가 볼 수 있는 모습만으로, ‘그 ${W}개월 구간이 승자(100일선 매달 상승 + S&amp;P500 초과)였는지’를 봤습니다. <b>기준선</b> = 그달 100일선이 오르고 그달 수익률이 S&amp;P500보다 높았던 모든 종목·월(이미 시작처럼 보인 경우). 재무는 그때까지 공시된 숫자만, 주가·기술 지표는 그달 말까지의 값만 썼습니다.${o.has_vol?'':' (거래량 자료가 아직 없어 거래량 지표는 빠짐)'}</p>
+  <div class="cards"><div class="card"><span>기준선: 1개월 뒤 조건에서 승자 될 확률 앞 / 뒤</span><b>${P(b.early.rate)} / ${P(b.late.rate)}</b></div><div class="card"><span>1위 조합 앞 / 뒤</span><b>${c?P(c.early.rate)+' / '+P(c.late.rate):'–'}</b></div><div class="card"><span>지금 1개월 조건 해당</span><b>${o.n_cond_now}종목</b></div><div class="card"><span>그중 1위 조합 해당</span><b>${o.picks.length}종목</b></div></div>
+  <div class="tbl"><table><tr><th class="l">특징 (1개월 뒤 기준)</th><th>배수 앞 기간</th><th>배수 뒤 기간</th><th>두 기간 중 낮은 쪽</th><th>종류</th></tr>${o.traits.slice(0,10).map(t=>`<tr><td class="l">${t.text}</td><td>${X(t.early)}</td><td>${X(t.late)}</td><td><b>${X(t.min)}</b></td><td>${t.tech?'주가·기술':'재무'}</td></tr>`).join('')}</table></div>
+  <p class="sub" style="margin-top:10px">배수 = 그 특징이 있을 때 승자 될 확률 ÷ 기준선. 조합은 상위 특징 6개를 2~3개씩 묶어 독립 표본(같은 종목 ${W}개월 간격), 종목 단위 90% 구간으로 계산했습니다.</p>
+  <div class="tbl"><table><tr><th class="l">조합</th><th>앞 기간 (90%)</th><th>뒤 기간 (90%)</th><th>배수 앞 / 뒤</th><th>독립 표본 앞 / 뒤</th><th>판정</th></tr>${o.combos.slice(0,5).map(x=>`<tr><td class="l">${x.text.join(' + ')}</td><td>${hr(x.early)}</td><td>${hr(x.late)}</td><td>${X(x.lift_early)} / ${X(x.lift_late)}</td><td>${x.early.n||0} / ${x.late.n||0}</td><td>${x.both_above?'<span class="ok">두 기간 모두 높음</span>':'<span class="no">불확실</span>'}</td></tr>`).join('')}</table></div>`;
+  if(c){h+=`<p class="sub" style="margin-top:10px"><b>지금 1위 조합(${c.text.join(' + ')})에 해당하고 이번 달 100일선 상승·S&amp;P500 초과인 종목</b> — 승자 될 확률 앞 ${P(c.early.rate)} / 뒤 ${P(c.late.rate)} (기준선 ${P(b.early.rate)} / ${P(b.late.rate)})</p>
+   <div class="tbl"><table><tr><th>티커</th><th class="l">회사</th><th class="l">무슨 회사인가</th><th class="l">업종</th><th>1개월 S&P 대비</th><th>100일선 1개월 기울기</th><th>100일선 위 거리</th><th>6개월</th><th>매출성장</th><th>시총</th></tr>${o.picks.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${CN(p)}</td><td class="desc">${DESC(p.tk)}</td><td class="l">${IND(p)}</td><td>${P(p.f.ret1_x)}</td><td>${P(p.f.ma_slope1)}</td><td>${P(p.f.d100)}</td><td>${P(p.f.mom6)}</td><td>${P(p.f.rev_g)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td class="l" colspan="10">해당 종목이 없습니다.</td></tr>'}</table></div>`}
+  el.innerHTML=h}
+}
+fetch('data/obs1.json?'+Date.now()).then(r=>r.json()).then(x=>{OBS=x;drawObs()}).catch(()=>{});
 function drawRW(R){
  const W=R.windows||[];const best=W.find(x=>x.window==R.most_distinct);
  document.getElementById('rwsum').innerHTML=`<div class="cards"><div class="card"><span>가장 뚜렷한 기간</span><b>${R.most_distinct}개월</b></div><div class="card"><span>그 기간 뚜렷함 점수</span><b>${best?X(best.score):'–'}</b></div><div class="card"><span>두 기간 모두 1.2배 이상 특징</span><b>${best?best.strong_traits+'개':'–'}</b></div><div class="card"><span>갱신</span><b style="font-size:14px">${R.updated}</b></div></div>`;
