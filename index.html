@@ -52,6 +52,7 @@ ol li,ul li{margin:4px 0}
 <button data-p="combos">조합별 확률</button>
 <button data-p="mon">월별 표</button>
 <button data-p="wins">과거 승자</button>
+<button data-p="rw">기간별 비교</button>
 <button data-p="how">분석 방법</button>
 </div>
 
@@ -86,6 +87,14 @@ ol li,ul li{margin:4px 0}
 <div id="wy"></div>
 <h2>최근 대형주(시총 100억 달러 이상) 사례</h2><div class="tbl"><table id="wl"></table></div>
 <h2>6개월 수익률 상위 사례</h2><div class="ctl"><input id="wq" placeholder="티커·회사명 검색"></div><div class="tbl"><table id="wt"></table></div>
+</section>
+
+<section class="pane" id="rw">
+<p class="sub"><b>연구용 비교</b>(사이트의 승자 정의 6개월은 그대로): 100일선이 매달 오르는 기간을 3·6·9·12·18·24개월로 바꿔 가며, 승자(그 기간 내내 100일선 상승 + 수익률이 S&amp;P500보다 높음)의 상승 시작점 재무 특징이 얼마나 뚜렷한지 비교했습니다. 앞 기간은 그 기간의 구간이 2020.12 안에 끝나는 시작 달, 뒤 기간은 2021.1~ 시작입니다. <b>뚜렷함 점수</b> = 1위 조합의 ‘승자 될 확률 ÷ 기준선’ 중 앞·뒤 기간에서 낮은 쪽. 기간이 길수록 승자 수가 적어 숫자가 흔들리기 쉽습니다. 특징·조합은 같은 자료에서 고른 것이라 별도 검증이 아닙니다.</p>
+<div id="rwsum"></div>
+<div class="tbl"><table id="rwt"></table></div>
+<h2>기간별 상위 특징 (두 기간 중 낮은 배수 순)</h2>
+<div id="rwtr"></div>
 </section>
 
 <section class="pane" id="how">
@@ -182,6 +191,15 @@ function drawMon(){
   h+=`<tr${st}><td><b>${b.m}</b>${ref?' <span class="sub">참고</span>':''}</td>`+(rows?(x?`<td>${P(x.ma_up)}</td><td><b>${P(x.ma_all)}</b></td><td>${P(x.up)}</td><td><b>${P(x.beat)}</b></td><td class="${x.mean<0?'neg':''}">${P(x.mean)}</td><td class="${x.med<0?'neg':''}">${P(x.med)}</td>`:'<td colspan="6">–</td>'):'')+`<td>${P(b.ma_all)}</td><td>${P(b.beat)}</td><td>${P(b.med)}</td><td>${P(b.spy_med)}</td></tr>`});
  t.innerHTML=h;
 }
+function drawRW(R){
+ const W=R.windows||[];const best=W.find(x=>x.window==R.most_distinct);
+ document.getElementById('rwsum').innerHTML=`<div class="cards"><div class="card"><span>가장 뚜렷한 기간</span><b>${R.most_distinct}개월</b></div><div class="card"><span>그 기간 뚜렷함 점수</span><b>${best?X(best.score):'–'}</b></div><div class="card"><span>두 기간 모두 1.2배 이상 특징</span><b>${best?best.strong_traits+'개':'–'}</b></div><div class="card"><span>갱신</span><b style="font-size:14px">${R.updated}</b></div></div>`;
+ document.getElementById('rwt').innerHTML='<tr><th>기간</th><th>승자(시작점)</th><th>종목</th><th>재상승</th><th>기준선 앞 / 뒤</th><th class="l">1위 조합</th><th>조합 확률 앞 (90%)</th><th>조합 확률 뒤 (90%)</th><th>배수 앞 / 뒤</th><th>독립 표본 앞 / 뒤</th><th>1.2배↑ 특징</th><th>1.1배↑ 특징</th><th>뚜렷함 점수</th></tr>'+
+  W.map(r=>{const c=r.best_combo;const hr=x=>x&&x.n?`${P(x.rate)} <span class="sub">(${P(x.lo)}~${P(x.hi)})</span>`:'–';
+   return `<tr${r.window==R.most_distinct?' style="background:var(--acc2)"':''}><td><b>${r.window}개월</b></td><td>${r.episodes.toLocaleString()}</td><td>${r.tickers.toLocaleString()}</td><td>${r.rerise.toLocaleString()}</td><td>${P(r.base.early.rate)} / ${P(r.base.late.rate)}</td><td class="l">${c?c.text.join(' + '):'–'}</td><td>${c?hr(c.early):'–'}</td><td>${c?hr(c.late):'–'}</td><td>${c?X(c.lift_early)+' / '+X(c.lift_late):'–'}</td><td>${c?(c.early.n||0)+' / '+(c.late.n||0):'–'}</td><td>${r.strong_traits}</td><td>${r.mid_traits}</td><td><b>${X(r.score)}</b>${c&&c.both_above?' <span class="ok">확실</span>':' <span class="no">불확실</span>'}</td></tr>`}).join('');
+ document.getElementById('rwtr').innerHTML=W.map(r=>`<div class="rule"><b>${r.window}개월</b> <span class="sub">승자 ${r.episodes.toLocaleString()}건 (앞 ${r.episodes_early.toLocaleString()} · 뒤 ${r.episodes_late.toLocaleString()})</span><div style="margin-top:6px">${(r.traits_top||[]).map(t=>`<span class="pill">${t.text} · ${X(t.early)} / ${X(t.late)}</span>`).join('')||'<span class="sub">특징 없음(승자 수 부족)</span>'}</div></div>`).join('');
+}
+fetch('data/research_windows.json?'+Date.now()).then(r=>r.json()).then(drawRW).catch(()=>{document.getElementById('rwsum').innerHTML='<p class="sub">다음 분석 뒤에 나옵니다.</p>'});
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});
 </script>
 </body>

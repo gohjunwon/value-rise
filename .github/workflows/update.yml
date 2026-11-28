@@ -107,7 +107,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add data/results.json
+          git add data/results.json data/research_windows.json
           git diff --staged --quiet && { echo "변경 없음"; exit 0; }
           git commit -q -m "주간 분석 갱신 $(date -u +%F)"
           for i in 1 2 3; do
