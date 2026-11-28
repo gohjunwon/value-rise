@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가치 상승 초입 레이더 · 미국주식 10년 분석</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e5e3dc;--acc:#1f6f5c;--acc2:#e8f3ef;--warn:#9a5b12;--warnbg:#fdf4e6;--neg:#b4443a}
+@media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2028;--ink:#e8e9ec;--sub:#9aa1ad;--line:#2c313b;--acc:#5cc3a3;--acc2:#1d2e2a;--warn:#e6b46a;--warnbg:#2c2418;--neg:#ef8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:22px 0 10px}.sub{color:var(--sub);font-size:13px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card b{display:block;font-size:22px;margin-top:2px}.card span{color:var(--sub);font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:18px 0 6px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:5}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pane{display:none}.pane.on{display:block}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13.5px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{background:var(--acc2);font-weight:600;cursor:pointer;position:sticky;top:0}
+td:first-child,th:first-child,td.l,th.l{text-align:left}.tbl{overflow-x:auto;border-radius:12px}
+a{color:var(--acc);text-decoration:none;font-weight:600}
+.pill{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:6px;padding:1px 7px;margin:2px 3px 2px 0;font-size:12.5px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}.row div{min-width:120px}.row b{font-size:18px}
+.big{font-size:26px;font-weight:700;color:var(--acc)}.neg{color:var(--neg)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:22px}.bars div{flex:1;background:var(--acc);border-radius:4px 4px 0 0;position:relative;min-height:2px}
+.bars div i{position:absolute;top:-17px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--sub);font-style:normal}
+.blab{display:flex;gap:4px;font-size:10.5px;color:var(--sub)}.blab span{flex:1;text-align:center}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+input,select{max-width:100%;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+ol li,ul li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>가치 상승 초입 레이더</h1>
+<div class="sub" id="upd">불러오는 중…</div>
+
+<div class="warn"><b>먼저 읽어주세요.</b> 상승 확률 95%를 보장하는 재무 조건은 지난 10년 데이터에서도 나오지 않았습니다. 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 맞은 비율이며, 상장폐지 종목이 일부 빠져 있어 실제보다 다소 높게 나올 수 있습니다. 투자 판단의 참고 자료로만 써 주세요.</div>
+
+<div class="cards" id="cards"></div>
+
+<div class="tabs" id="tabs">
+<button data-p="picks" class="on">지금 조건에 맞는 종목</button>
+<button data-p="common">상승 초입 공통점</button>
+<button data-p="rules">검증된 조건</button>
+<button data-p="ex">대표 상승 사례</button>
+<button data-p="how">분석 방법</button>
+</div>
+
+<section class="pane on" id="picks">
+<p class="sub">검증 기간에 평균보다 3%p 이상 잘 맞았던 조건에 현재 해당하는 종목입니다. ‘과거 상승확률’은 그 조건에 걸렸던 종목이 2년 뒤 실제로 올라 있던 비율입니다.</p>
+<div class="ctl"><input id="q" placeholder="티커·회사명 검색"><select id="rf"><option value="">모든 조건</option></select></div>
+<div class="tbl"><table id="pt"></table></div>
+</section>
+
+<section class="pane" id="common">
+<p class="sub">2년 이상 꾸준히 오른 종목이 <b>오르기 시작한 달</b>의 재무 상태를 전체 종목과 비교했습니다. 막대는 각 지표를 5구간(낮음→높음)으로 나눴을 때 ‘꾸준한 2년 상승’이 나온 비율입니다.</p>
+<div class="feat" id="cf"></div>
+</section>
+
+<section class="pane" id="rules">
+<p class="sub">학습 기간에서 찾은 조건을 검증 기간에 그대로 적용한 결과입니다. 학습보다 검증 확률이 크게 낮다면 과거에만 맞았던 조건일 가능성이 큽니다.</p>
+<div id="rl"></div>
+</section>
+
+<section class="pane" id="ex">
+<p class="sub">지난 10년간 2년 이상 꾸준히 오른 종목의 상승 시작 시점 재무 상태 (종목당 1회, 2년 수익률 순).</p>
+<div class="tbl"><table id="et"></table></div>
+</section>
+
+<section class="pane" id="how">
+<div class="rule">
+<ol>
+<li><b>대상</b>: NYSE·나스닥 등 미국 거래소 상장 전 종목 중 시가총액 3억 달러, 주가 3달러 이상.</li>
+<li><b>재무 데이터</b>: SEC EDGAR 공시(XBRL). 매월 말 기준, 그날까지 <b>실제로 공시된</b> 숫자만 사용해 미래 정보를 쓰지 않았습니다. 손익은 최근 4분기 합(TTM).</li>
+<li><b>주가</b>: Yahoo Finance 월봉, 배당·분할 수정주가.</li>
+<li><b>‘꾸준한 2년 상승’</b>: 2년 수익률 +50% 이상, 1년 차 +10% 이상, 2년 차에도 +5% 이상 추가 상승, 그 사이 시작가 대비 -15% 아래로 떨어진 적 없음. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
+<li><b>조건 찾기</b>: 학습 기간(2016.6~2020.12)에서 지표 1~3개 조합을 찾고, 검증 기간(2021.1~)에서 따로 확률을 쟀습니다.</li>
+<li><b>갱신</b>: 매주 GitHub Actions가 데이터를 새로 받아 다시 분석합니다.</li>
+</ol>
+<p class="sub"><b>한계</b>: 상장폐지·인수된 종목은 주가가 없어 빠질 수 있어(생존 편향) 확률이 실제보다 높게 나옵니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. 2년 결과가 겹치는 달이 많아 표본 수는 실제 독립 사례보다 많게 보입니다.</p>
+</div>
+</section>
+</div>
+
+<script>
+const P=v=>v==null||isNaN(v)?'–':(v*100).toFixed(1)+'%';
+const N=v=>v==null||isNaN(v)?'–':v.toFixed(1);
+const B=v=>v==null?'–':v>=1e12?(v/1e12).toFixed(2)+'조$':v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
+const PE=ey=>ey==null||ey<=0?'적자':(1/ey).toFixed(1);
+let D;
+fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById('upd').textContent='데이터가 아직 없습니다. GitHub Actions에서 첫 분석을 실행해 주세요.'});
+
+function render(){
+ const b=D.base, best=D.rules.length?D.rules[0]:null;
+ document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 분석 ${D.period.features_from}~${D.period.last_label} 시작 시점`;
+ const c=[['분석 종목',D.universe.tickers.toLocaleString()+'개'],['종목·월 표본',D.universe.rows.toLocaleString()],
+  ['전체 평균 2년 상승확률',P(b.all.up2)],['꾸준한 2년 상승 비율',P(b.all.steady)],
+  ['최고 조건 검증 확률',best?P(best.test.up2):'–'],['상승 초입 사례',D.episodes.count.toLocaleString()+'건']];
+ document.getElementById('cards').innerHTML=c.map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+ // rules
+ const rf=document.getElementById('rf');
+ D.rules.forEach(r=>rf.insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.id} · ${r.text.join(' + ')}</option>`));
+ document.getElementById('rl').innerHTML=D.rules.map(r=>{
+  const yrs=Object.entries(r.years);const mx=1;
+  return `<div class="rule"><div><b>${r.id}</b> <span class="sub">${r.goal}</span></div>
+  <div style="margin-top:6px">${r.text.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
+  <div class="row">
+   <div><span class="sub">검증 상승확률</span><br><span class="big">${P(r.test.up2)}</span></div>
+   <div><span class="sub">학습 상승확률</span><br><b>${P(r.train.up2)}</b></div>
+   <div><span class="sub">검증 꾸준상승</span><br><b>${P(r.test.steady)}</b></div>
+   <div><span class="sub">검증 S&P500 초과</span><br><b>${P(r.test.beat)}</b></div>
+   <div><span class="sub">검증 2년 수익 중앙값</span><br><b>${P(r.test.med_r24)}</b></div>
+   <div><span class="sub">하위 10% 수익</span><br><b class="${r.test.p10_r24<0?'neg':''}">${P(r.test.p10_r24)}</b></div>
+   <div><span class="sub">검증 표본</span><br><b>${(r.test.n||0).toLocaleString()}</b> <span class="sub">(${r.test.tickers||0}종목)</span></div>
+   <div><span class="sub">지금 해당</span><br><b>${r.now_count}종목</b></div>
+  </div>
+  <div class="bars">${yrs.map(([y,v])=>`<div style="height:${Math.max(2,v.up2*100)}%"><i>${Math.round(v.up2*100)}</i></div>`).join('')}</div>
+  <div class="blab">${yrs.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div>
+  <div class="sub" style="margin-top:4px">시작 연도별 2년 상승확률(%) · 기준선 ${P(D.base.test.up2)}(검증 전체 평균)</div></div>`}).join('')||'<p>조건 없음</p>';
+ // common
+ document.getElementById('cf').innerHTML=D.common.map(f=>{
+  if(f.bool) return `<div class="card"><b style="font-size:15px">${f.name}</b>
+   <div class="sub">상승 초입 종목 중 ${P(f.share_start)} (전체 ${P(f.share_all)})</div>
+   <div class="sub">해당 시 꾸준상승 ${P(f.steady_if)} · 아닐 때 ${P(f.steady_ifnot)}</div></div>`;
+  const fv=v=>f.key=='lmcap'?B(Math.pow(10,v)):f.pct?P(v):N(v);const mx=Math.max(...f.buckets.map(k=>k.steady));
+  return `<div class="card"><b style="font-size:15px">${f.name}</b>
+  <div class="sub">상승 초입 중앙값 <b style="display:inline;font-size:14px;color:var(--acc)">${fv(f.med_start)}</b> · 전체 ${fv(f.med_all)} · 초입 종목의 ${P(f.share_above_med)}가 전체 중앙값보다 높음</div>
+  <div class="bars">${f.buckets.map(k=>`<div style="height:${k.steady/mx*100}%"><i>${(k.steady*100).toFixed(0)}</i></div>`).join('')}</div>
+  <div class="blab">${f.buckets.map(k=>`<span>${k.lo==null?'~'+fv(k.hi):k.hi==null?fv(k.lo)+'~':fv(k.lo)}</span>`).join('')}</div></div>`}).join('');
+ // examples
+ document.getElementById('et').innerHTML=`<tr><th>티커</th><th class="l">회사</th><th>시작</th><th>2년 수익</th><th>매출성장</th><th>영업이익률</th><th>ROE</th><th>PER</th><th>PSR</th><th>직전12개월</th></tr>`+
+  D.examples.map(e=>`<tr><td><a href="https://finance.yahoo.com/quote/${e.tk}" target="_blank">${e.tk}</a></td><td class="l">${e.name}</td><td>${e.start}</td><td>${P(e.r24)}</td><td>${P(e.f.rev_g)}</td><td>${P(e.f.op_m)}</td><td>${P(e.f.roe)}</td><td>${PE(e.f.ey)}</td><td>${N(e.f.ps)}</td><td>${P(e.f.mom12)}</td></tr>`).join('');
+ drawPicks();
+}
+let sortK='n',sortD=-1;
+function drawPicks(){
+ const q=document.getElementById('q').value.trim().toLowerCase(),rf=document.getElementById('rf').value;
+ let rows=D.picks.filter(p=>(!q||p.tk.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))&&(!rf||p.rules.includes(rf)));
+ const key={n:p=>p.rules.length*10+p.best_up2,up:p=>p.best_up2,st:p=>p.best_steady,rev:p=>p.f.rev_g??-9,op:p=>p.f.op_m??-9,pe:p=>p.f.ey>0?1/p.f.ey:1e9,mc:p=>p.f.mcap??0,tk:p=>p.tk}[sortK];
+ rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
+ const h=(k,t)=>`<th data-k="${k}">${t}${sortK==k?(sortD<0?' ▼':' ▲'):''}</th>`;
+ document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}${h('up','과거 상승확률')}${h('st','꾸준상승 확률')}${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
+ (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.join(' ')}</td><td><b>${P(p.best_up2)}</b></td><td>${P(p.best_steady)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="12" class="l">해당 종목이 없습니다.</td></tr>');
+ document.querySelectorAll('#pt th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;drawPicks()});
+}
+document.getElementById('q').oninput=drawPicks;document.getElementById('rf').onchange=drawPicks;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+"""10년 백테스트: '2년 이상 꾸준히 상승'한 종목의 상승 초입 재무 공통점 찾기 → data/results.json
+
+원칙
+- 시점 기준: 매월 말, 그날까지 SEC에 공시된 재무만 사용 (미래 정보 금지)
+- 학습(2016-06~2020-12)에서 조건을 찾고, 검증(2021-01~)에서 실제 적중률을 따로 측정
+- 사이트에는 검증 기간의 실제 확률을 그대로 표시 (부풀리지 않음)
+"""
+import gzip, json, math, os
+from bisect import bisect_right
+from datetime import datetime, timedelta, timezone
+import numpy as np
+import pandas as pd
+
+WORK, OUT = "work", "data"
+os.makedirs(OUT, exist_ok=True)
+TRAIN_END = pd.Timestamp("2020-12-01")
+FEAT_START = pd.Timestamp("2016-06-01")
+H = 24  # 2년(개월)
+MIN_MCAP, MIN_PX = 3e8, 3.0
+
+FEATURES = {  # key: (한국어 이름, 단위, 좋은 방향 설명용)
+    "rev_g": ("매출 성장률(전년비)", "%"),
+    "rev_accel": ("매출 성장 가속(직전 분기 대비)", "%p"),
+    "ni_g": ("순이익 성장률(전년비)", "%"),
+    "op_m": ("영업이익률", "%"),
+    "op_m_chg": ("영업이익률 개선(전년비)", "%p"),
+    "gp_m": ("매출총이익률", "%"),
+    "roe": ("ROE", "%"),
+    "fcf_m": ("FCF 마진", "%"),
+    "fcf_y": ("FCF 수익률(FCF/시총)", "%"),
+    "ey": ("이익수익률(1/PER)", "%"),
+    "ps": ("PSR(시총/매출)", "배"),
+    "pb": ("PBR", "배"),
+    "de": ("부채비율(부채/자본)", "배"),
+    "sh_chg": ("주식수 변화(전년비)", "%"),
+    "mom12": ("최근 12개월 주가 수익률", "%"),
+    "mom6": ("최근 6개월 주가 수익률", "%"),
+    "hi52": ("52주 고점 대비 위치", "%"),
+    "vol12": ("12개월 변동성", "%"),
+    "lmcap": ("시가총액", ""),
+}
+PCT = {"rev_g", "rev_accel", "ni_g", "op_m", "op_m_chg", "gp_m", "roe", "fcf_m", "fcf_y", "ey",
+       "sh_chg", "mom12", "mom6", "hi52", "vol12"}
+BOOLS = {"ni_pos": "순이익 흑자", "ocf_pos": "영업현금흐름 흑자", "fcf_pos": "FCF 흑자",
+         "rev_up": "매출 증가"}
+
+
+class Series:
+    """(end, filed, val) 시점 기준 조회"""
+
+    def __init__(self, pts):
+        pts = [(pd.Timestamp(e), pd.Timestamp(f), v) for e, f, v in pts if v is not None]
+        self.by_end = sorted(pts)
+        self.ends = [p[0] for p in self.by_end]
+        bf = sorted(pts, key=lambda p: p[1])
+        self.filed = [p[1] for p in bf]
+        best, self.latest = None, []
+        for p in bf:  # 공시 순서대로 '가장 최근 기간' 누적
+            if best is None or p[0] > best[0]:
+                best = p
+            self.latest.append(best)
+
+    def asof(self, t, fresh=430):
+        i = bisect_right(self.filed, t)
+        if i == 0:
+            return None
+        p = self.latest[i - 1]
+        if (t - p[0]).days > fresh:
+            return None
+        return p
+
+    def at(self, end, t, tol=25):
+        """특정 기간말 근처 값 (t 이전에 공시된 것만)"""
+        i = bisect_right(self.ends, end + timedelta(days=tol))
+        while i > 0:
+            p = self.by_end[i - 1]
+            if p[0] < end - timedelta(days=tol):
+                return None
+            if p[1] <= t:
+                return p
+            i -= 1
+        return None
+
+
+def g(a, b):
+    if a is None or b is None or b[2] is None or b[2] <= 0:
+        return None
+    return a[2] / b[2] - 1
+
+
+def build_rows(comps, adj, close, splits, spy):
+    months = adj.index
+    today = pd.Timestamp(datetime.now(timezone.utc).date())
+    asof_dates = [min(m + pd.offsets.MonthEnd(0), today) for m in months]
+    spl = splits.reindex(index=months).astype(float).fillna(1.0).replace(0, 1.0)
+    # 미래 누적 분할 배수: F[i] = i월 이후(포함X) ~ 현재까지 분할 곱
+    rows = []
+    n = len(months)
+    for c in comps:
+        tk = c["tickers"][0].replace(".", "-")
+        if tk not in adj.columns:
+            continue
+        a = adj[tk].values.astype(float)
+        cl = close[tk].values.astype(float) if tk in close.columns else a
+        sp = spl[tk].values if tk in spl.columns else np.ones(n)
+        fut = np.ones(n)  # fut[i] = prod(sp[i+1:])
+        for i in range(n - 2, -1, -1):
+            fut[i] = fut[i + 1] * sp[i + 1]
+        S = {k: Series(c.get(k, [])) for k in ("rev", "ni", "op", "gp", "ocf", "capex", "eq", "liab", "shares")}
+
+        def split_after(date):  # date 이후 현재까지 분할 배수
+            j = months.searchsorted(date, side="right")
+            return fut[j - 1] if j > 0 else fut[0] * sp[0]
+
+        for i in range(n):
+            m = months[i]
+            if m < FEAT_START or i < 12 or not np.isfinite(a[i]) or not np.isfinite(a[i - 12]):
+                continue
+            t = asof_dates[i]
+            rev = S["rev"].asof(t)
+            sh = S["shares"].asof(t, fresh=500)
+            if rev is None or sh is None or not np.isfinite(cl[i]):
+                continue
+            # 분할 보정 시가총액 = (분할반영 종가 × 현재까지 분할배수) × (공시 당시 주식수 × 공시 이후 분할배수) / 현재까지 분할배수
+            sh_now_basis = sh[2] * split_after(sh[0])          # 현재 기준 주식수
+            px_now_basis = cl[i]                                # Yahoo 종가는 이미 현재 기준
+            mcap = px_now_basis * sh_now_basis
+            raw_px = cl[i] * fut[i]
+            if not (mcap >= MIN_MCAP and raw_px >= MIN_PX):
+                continue
+            E = rev[0]
+            ly = E - timedelta(days=365)
+            r = {"tk": tk, "i": i}
+            rev_ly = S["rev"].at(ly, t)
+            r["rev_g"] = g(rev, rev_ly)
+            pq = S["rev"].at(E - timedelta(days=91), t)
+            if pq is not None and r["rev_g"] is not None:
+                pg = g(pq, S["rev"].at(pq[0] - timedelta(days=365), t))
+                r["rev_accel"] = None if pg is None else r["rev_g"] - pg
+            ni = S["ni"].at(E, t) or S["ni"].asof(t)
+            op = S["op"].at(E, t)
+            gp = S["gp"].at(E, t)
+            ocf = S["ocf"].at(E, t) or S["ocf"].asof(t)
+            cap = S["capex"].at(E, t) or S["capex"].asof(t)
+            eq = S["eq"].asof(t, fresh=500)
+            li = S["liab"].asof(t, fresh=500)
+            R = rev[2] if rev[2] and rev[2] > 0 else None
+            if ni:
+                r["ni_pos"] = ni[2] > 0
+                ni_ly = S["ni"].at(ni[0] - timedelta(days=365), t)
+                r["ni_g"] = g(ni, ni_ly)
+                r["ey"] = ni[2] / mcap
+                if eq and eq[2] > 0:
+                    r["roe"] = ni[2] / eq[2]
+            if op and R:
+                r["op_m"] = op[2] / R
+                op_ly = S["op"].at(op[0] - timedelta(days=365), t)
+                if op_ly and rev_ly and rev_ly[2] and rev_ly[2] > 0:
+                    r["op_m_chg"] = r["op_m"] - op_ly[2] / rev_ly[2]
+            if gp and R:
+                r["gp_m"] = gp[2] / R
+            if ocf:
+                r["ocf_pos"] = ocf[2] > 0
+                fcf = ocf[2] - (cap[2] if cap else 0)
+                r["fcf_pos"] = fcf > 0
+                r["fcf_y"] = fcf / mcap
+                if R:
+                    r["fcf_m"] = fcf / R
+            if R:
+                r["ps"] = mcap / R
+            if rev_ly:
+                r["rev_up"] = rev[2] > rev_ly[2]
+            if eq and eq[2] > 0:
+                r["pb"] = mcap / eq[2]
+                if li:
+                    r["de"] = li[2] / eq[2]
+            sh_ly = S["shares"].at(sh[0] - timedelta(days=365), t, tol=60)
+            if sh_ly and sh_ly[2] > 0:
+                r["sh_chg"] = sh_now_basis / (sh_ly[2] * split_after(sh_ly[0])) - 1
+            r["mom12"] = a[i] / a[i - 12] - 1
+            r["mom6"] = a[i] / a[i - 6] - 1 if np.isfinite(a[i - 6]) else None
+            w = a[i - 11:i + 1]
+            r["hi52"] = a[i] / np.nanmax(w) - 1
+            rets = np.diff(np.log(w[np.isfinite(w)]))
+            r["vol12"] = float(np.std(rets) * math.sqrt(12)) if len(rets) > 6 else None
+            r["lmcap"] = math.log10(mcap)
+            r["mcap"] = mcap
+            # 라벨 (2년 뒤)
+            if i + H < n and np.isfinite(a[i + H]):
+                fw = a[i + 1:i + H + 1]
+                r24 = a[i + H] / a[i] - 1
+                r["r24"] = r24
+                r["up2"] = r24 > 0
+                r["beat"] = r24 > (spy[i + H] / spy[i] - 1)
+                y1 = a[i + 12] / a[i] if np.isfinite(a[i + 12]) else np.nan
+                r["steady"] = bool(r24 >= 0.5 and y1 >= 1.10 and a[i + H] >= a[i + 12] * 1.05
+                                   and np.nanmin(fw) / a[i] >= 0.85)
+            rows.append(r)
+    df = pd.DataFrame(rows)
+    df["month"] = months[df["i"].values]
+    return df
+
+
+def wilson(k, n, z=1.64):
+    if n == 0:
+        return 0
+    p = k / n
+    return (p + z * z / (2 * n) - z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / (1 + z * z / n)
+
+
+def stats(sub):
+    lab = sub[sub["up2"].notna()]
+    if len(lab) == 0:
+        return {"n": 0}
+    return {"n": int(len(lab)), "tickers": int(lab["tk"].nunique()),
+            "up2": float(lab["up2"].mean()), "steady": float(lab["steady"].mean()),
+            "beat": float(lab["beat"].mean()), "med_r24": float(lab["r24"].median()),
+            "p10_r24": float(lab["r24"].quantile(0.1))}
+
+
+def make_conditions(train):
+    conds = []
+    for f in FEATURES:
+        x = train[f].dropna()
+        if len(x) < 1000:
+            continue
+        for q in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9):
+            v = float(x.quantile(q))
+            conds.append((f, ">=", v))
+            conds.append((f, "<=", v))
+    for b in BOOLS:
+        conds.append((b, "==", 1.0))
+    return conds
+
+
+def cond_mask(df, c):
+    f, op, v = c
+    x = df[f]
+    if op == ">=":
+        return (x >= v).fillna(False).values
+    if op == "<=":
+        return (x <= v).fillna(False).values
+    return (x.astype(float) == v).fillna(False).values
+
+
+def search(train, target, min_n=600, min_tk=60, width=25, depth=3):
+    y = train[target].astype(float).values
+    tk = train["tk"].values
+    conds = make_conditions(train)
+    cm = {c: cond_mask(train, c) for c in conds}
+    seen, results = set(), []
+    beam = [((), np.ones(len(train), bool))]
+    for _ in range(depth):
+        cand = []
+        for rule, mask in beam:
+            used = {c[0] for c in rule}
+            for c in conds:
+                if c[0] in used:
+                    continue
+                key = tuple(sorted(rule + (c,)))
+                if key in seen:
+                    continue
+                seen.add(key)
+                m = mask & cm[c]
+                n = int(m.sum())
+                if n < min_n:
+                    continue
+                if len(np.unique(tk[m])) < min_tk:
+                    continue
+                k = float(y[m].sum())
+                cand.append((wilson(k, n), key, m))
+        cand.sort(key=lambda z: -z[0])
+        beam = [(k, m) for _, k, m in cand[:width]]
+        results += [(s, k) for s, k, _ in cand[:width]]
+    # 다양성 있게 상위 규칙 고르기
+    results.sort(key=lambda z: -z[0])
+    picked = []
+    for s, k in results:
+        fs = {c[0] for c in k}
+        if all(len(fs & {c[0] for c in pk}) < max(1, len(fs) - 1) for _, pk in picked):
+            picked.append((s, k))
+        if len(picked) >= 6:
+            break
+    return [k for _, k in picked]
+
+
+def fmt_cond(c):
+    f, op, v = c
+    if op == "==":
+        return BOOLS[f]
+    name, unit = FEATURES[f]
+    val = v * 100 if f in PCT else v
+    s = f"{val:.1f}{unit}" if f != "lmcap" else f"${10 ** v / 1e9:.1f}B"
+    return f"{name} {'≥' if op == '>=' else '≤'} {s}"
+
+
+def rule_mask(df, rule):
+    m = np.ones(len(df), bool)
+    for c in rule:
+        m &= cond_mask(df, c)
+    return m
+
+
+def by_year(df, m):
+    out = {}
+    sub = df[m & df["up2"].notna().values]
+    for y, gg in sub.groupby(sub["month"].dt.year):
+        out[int(y)] = {"n": int(len(gg)), "up2": float(gg["up2"].mean())}
+    return out
+
+
+def main():
+    with gzip.open(os.path.join(WORK, "fundamentals.json.gz"), "rt") as f:
+        comps = json.load(f)
+    rd = lambda fn: pd.read_csv(os.path.join(WORK, fn), index_col=0, parse_dates=True)
+    adj, close = rd("adj.csv"), rd("close.csv")
+    splits = rd("splits.csv") if os.path.exists(os.path.join(WORK, "splits.csv")) else pd.DataFrame(index=adj.index)
+    spy = adj["SPY"].values.astype(float)
+    names = {c["tickers"][0].replace(".", "-"): c["name"] for c in comps}
+    df = build_rows(comps, adj, close, splits, spy)
+    print("rows", len(df), "tickers", df["tk"].nunique())
+    for b in BOOLS:
+        if b in df:
+            df[b] = df[b].astype(float)
+    for b in ("up2", "steady", "beat"):
+        df[b] = df[b].astype(float)
+    # 극단값 정리
+    for f in ("rev_g", "ni_g", "rev_accel", "sh_chg"):
+        df.loc[df[f] > 10, f] = np.nan
+    df.loc[df["ps"] > 200, "ps"] = np.nan
+    df.loc[df["pb"] > 200, "pb"] = np.nan
+
+    lab = df[df["up2"].notna()]
+    train = lab[lab["month"] <= TRAIN_END].reset_index(drop=True)
+    test = lab[lab["month"] > TRAIN_END].reset_index(drop=True)
+    last_i = df["i"].max()
+    now = df[df["i"] == last_i].reset_index(drop=True)
+
+    # 1) 상승 초입(에피소드 시작) 찾기
+    lab = lab.sort_values(["tk", "i"])
+    prev = lab.groupby("tk")["steady"].shift(1)
+    prev_i = lab.groupby("tk")["i"].shift(1)
+    lab["start"] = (lab["steady"] == 1) & ~((prev == 1) & (prev_i == lab["i"] - 1))
+    starts = lab[lab["start"]]
+
+    # 2) 공통점: 상승 초입 vs 전체
+    common = []
+    for f, (nm, unit) in FEATURES.items():
+        x_all, x_st = lab[f].dropna(), starts[f].dropna()
+        if len(x_all) < 1000 or len(x_st) < 50:
+            continue
+        qs = x_all.quantile([0.2, 0.4, 0.6, 0.8]).values
+        buckets = []
+        edges = [-np.inf, *qs, np.inf]
+        for b in range(5):
+            mm = (lab[f] > edges[b]) & (lab[f] <= edges[b + 1])
+            sub = lab[mm]
+            buckets.append({"lo": None if b == 0 else float(edges[b]), "hi": None if b == 4 else float(edges[b + 1]),
+                            "n": int(len(sub)), "up2": float(sub["up2"].mean()), "steady": float(sub["steady"].mean())})
+        st_rates = [bk["steady"] for bk in buckets]
+        common.append({"key": f, "name": nm, "unit": unit, "pct": f in PCT,
+                       "med_all": float(x_all.median()), "med_start": float(x_st.median()),
+                       "share_above_med": float((x_st > x_all.median()).mean()),
+                       "buckets": buckets, "lift": float(max(st_rates) / max(1e-9, lab["steady"].mean())),
+                       "spread": float(max(st_rates) - min(st_rates))})
+    for b, nm in BOOLS.items():
+        if b not in lab:
+            continue
+        common.append({"key": b, "name": nm, "bool": True,
+                       "share_start": float(starts[b].mean()), "share_all": float(lab[b].mean()),
+                       "steady_if": float(lab[lab[b] == 1]["steady"].mean()),
+                       "steady_ifnot": float(lab[lab[b] == 0]["steady"].mean())})
+    common.sort(key=lambda z: -z.get("spread", abs(z.get("steady_if", 0) - z.get("steady_ifnot", 0))))
+
+    # 3) 규칙 찾기(학습) → 검증
+    rules, seen_rules = [], set()
+    for target, label in (("up2", "2년 뒤 상승 확률 최대화"), ("steady", "꾸준한 2년 상승 패턴 최대화")):
+        for rule in search(train, target):
+            if rule in seen_rules:
+                continue
+            seen_rules.add(rule)
+            rm_tr, rm_te, rm_now = rule_mask(train, rule), rule_mask(test, rule), rule_mask(now, rule)
+            rules.append({"id": f"R{len(rules) + 1}", "goal": label, "target": target,
+                          "conds": [list(c) for c in rule], "text": [fmt_cond(c) for c in rule],
+                          "train": stats(train[rm_tr]), "test": stats(test[rm_te]),
+                          "years": by_year(pd.concat([train, test]), np.concatenate([rm_tr, rm_te])),
+                          "now_count": int(rm_now.sum())})
+    rules.sort(key=lambda r: -(r["test"].get("up2", 0)))
+
+    # 4) 현재 후보 (검증 기간에 평균보다 3%p 이상 나았던 규칙만 사용)
+    res_base_up2 = stats(test).get("up2", 0)
+    picks = {}
+    for r in rules:
+        if r["test"].get("n", 0) < 100 or r["test"]["up2"] <= res_base_up2 + 0.03:
+            continue
+        m = rule_mask(now, [tuple(c) for c in r["conds"]])
+        for _, row in now[m].iterrows():
+            p = picks.setdefault(row["tk"], {"tk": row["tk"], "name": names.get(row["tk"], ""), "rules": [],
+                                             "best_up2": 0, "best_steady": 0,
+                                             "f": {k: (None if pd.isna(row.get(k)) else float(row[k]))
+                                                   for k in ("rev_g", "op_m", "roe", "ey", "fcf_y", "ps", "de", "mom12", "mcap")}})
+            p["rules"].append(r["id"])
+            p["best_up2"] = max(p["best_up2"], r["test"]["up2"])
+            p["best_steady"] = max(p["best_steady"], r["test"]["steady"])
+    picks = sorted(picks.values(), key=lambda p: (-len(p["rules"]), -p["best_up2"]))[:300]
+
+    # 5) 대표 사례: 10년간 크게 꾸준히 오른 종목의 초입
+    ex = starts.sort_values("r24", ascending=False).drop_duplicates("tk").head(40)
+    examples = [{"tk": r["tk"], "name": names.get(r["tk"], ""), "start": r["month"].strftime("%Y-%m"),
+                 "r24": float(r["r24"]),
+                 "f": {k: (None if pd.isna(r.get(k)) else float(r[k])) for k in ("rev_g", "op_m", "roe", "ey", "ps", "mom12")}}
+                for _, r in ex.iterrows()]
+
+    res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+           "asof_month": now["month"].iloc[0].strftime("%Y-%m") if len(now) else None,
+           "period": {"features_from": FEAT_START.strftime("%Y-%m"), "train_end": TRAIN_END.strftime("%Y-%m"),
+                      "last_label": lab["month"].max().strftime("%Y-%m")},
+           "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now))},
+           "base": {"all": stats(lab), "train": stats(train), "test": stats(test)},
+           "episodes": {"count": int(len(starts)), "tickers": int(starts["tk"].nunique())},
+           "base_by_year": by_year(lab.reset_index(drop=True), np.ones(len(lab), bool)),
+           "features": {k: {"name": v[0], "unit": v[1], "pct": k in PCT} for k, v in FEATURES.items()},
+           "common": common, "rules": rules, "picks": picks, "examples": examples}
+    def clean(o):
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, list):
+            return [clean(v) for v in o]
+        if isinstance(o, float) and not math.isfinite(o):
+            return None
+        return o
+    with open(os.path.join(OUT, "results.json"), "w") as f:
+        json.dump(clean(res), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"), default=lambda o: None)
+    print("done. rules", len(rules), "picks", len(picks))
+
+
+if __name__ == "__main__":
+    main()

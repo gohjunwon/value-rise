@@ -1,0 +1,33 @@
+name: 주간 데이터 갱신·분석
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 22 * * 6"   # 매주 일요일 07:17 (한국시간)
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: SEC 재무 데이터 (전체 상장사)
+        run: python scripts/fetch_sec.py
+      - name: 주가 11년 월봉
+        run: python scripts/fetch_prices.py
+      - name: 10년 백테스트 분석
+        run: python scripts/analyze.py
+      - name: 결과 저장
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/results.json
+          git commit -m "주간 분석 갱신 $(date -u +%F)" || echo "변경 없음"
+          git push
