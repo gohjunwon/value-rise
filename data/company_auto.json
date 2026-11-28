@@ -1,0 +1,1610 @@
+{
+"AAPL": {
+"sector": "Technology",
+"industry": "Consumer Electronics",
+"summary_en": "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories.",
+"summary_ko": null
+},
+"ABBV": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "AbbVie Inc., a research-based biopharmaceutical company, engages in the research and development, manufacturing, commercializing, and sale of medicines and therapies worldwide.",
+"summary_ko": null
+},
+"ABNB": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Airbnb, Inc., together with its subsidiaries, operates a platform for stays, experiences, and services worldwide.",
+"summary_ko": null
+},
+"ABT": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "Abbott Laboratories, together with its subsidiaries, discovers, develops, manufactures, and sells health care products worldwide.",
+"summary_ko": null
+},
+"ACGL": {
+"sector": "Financial Services",
+"industry": "Insurance - Diversified",
+"summary_en": "Arch Capital Group Ltd., together with its subsidiaries, provides insurance, reinsurance, and mortgage insurance products in the United States, Canada, Bermuda, the United Kingdom, Europe, and Australia.",
+"summary_ko": null
+},
+"ADBE": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Adobe Inc. operates as a technology company worldwide.",
+"summary_ko": null
+},
+"ADI": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "Analog Devices, Inc. design, manufacture, tests, and markets portfolio of solutions, including integrated circuits (ICs); software and subsystems; analog and mixed signal; and digital technologies products in the United States, rest of North and South America, Europe, Japan, China, and rest of Asia.",
+"summary_ko": null
+},
+"ADMA": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "ADMA Biologics, Inc., a biopharmaceutical company, develops, manufactures, and markets specialty plasma-derived biologics for the treatment of immune deficiencies and infectious diseases in the United States and internationally.",
+"summary_ko": null
+},
+"ADSK": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Autodesk, Inc. engages in the provision of 3D design, engineering, and entertainment technology solutions worldwide.",
+"summary_ko": null
+},
+"AER": {
+"sector": "Industrials",
+"industry": "Rental & Leasing Services",
+"summary_en": "AerCap Holdings N.V. engages in the lease, financing, sale, and management of commercial flight equipment in the United States, China, and internationally.",
+"summary_ko": null
+},
+"AFL": {
+"sector": "Financial Services",
+"industry": "Insurance - Life",
+"summary_en": "Aflac Incorporated, through its subsidiaries, provides supplemental health and life insurance products.",
+"summary_ko": null
+},
+"ALGN": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "Align Technology, Inc. provides Invisalign clear aligners, Vivera retainers, and iTero intraoral scanners and services in the United States, Switzerland, and internationally.",
+"summary_ko": null
+},
+"ALL": {
+"sector": "Financial Services",
+"industry": "Insurance - Property & Casualty",
+"summary_en": "The Allstate Corporation, together with its subsidiaries, provides property and casualty, and other insurance products in the United States and Canada.",
+"summary_ko": null
+},
+"ALNY": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Alnylam Pharmaceuticals, Inc. discovers, develops, manufactures, and commercializes therapeutics based on ribonucleic acid interference in the United States, Europe, and internationally.",
+"summary_ko": null
+},
+"AMAT": {
+"sector": "Technology",
+"industry": "Semiconductor Equipment & Materials",
+"summary_en": "Applied Materials, Inc. provides materials engineering solutions, equipment, services, and software to the semiconductor and related industries in the United States, China, Korea, Taiwan, Japan, Southeast Asia, Europe, and internationally.",
+"summary_ko": null
+},
+"AME": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "AMETEK, Inc. manufactures and sells electronic instruments (EIG) and electromechanical (EMG) devices in the United States and internationally.",
+"summary_ko": null
+},
+"AMGN": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Amgen Inc. discovers, develops, manufactures, and delivers human therapeutics worldwide.",
+"summary_ko": null
+},
+"AMP": {
+"sector": "Financial Services",
+"industry": "Asset Management",
+"summary_en": "Ameriprise Financial, Inc., together with its subsidiaries, operates as a diversified financial services company in the United States and internationally.",
+"summary_ko": null
+},
+"AMRZ": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"summary_en": "Amrize AG engages in the provision of various building solutions for infrastructure, commercial, and residential construction markets in North America and Canada.",
+"summary_ko": null
+},
+"AMZN": {
+"sector": "Consumer Cyclical",
+"industry": "Internet Retail",
+"summary_en": "Amazon.com, Inc. engages in the retail sale of consumer products, advertising, and subscriptions service through online and physical stores in North America and internationally.",
+"summary_ko": null
+},
+"ANET": {
+"sector": "Technology",
+"industry": "Computer Hardware",
+"summary_en": "Arista Networks, Inc. engages in the development, marketing, and sale of data-driven, client to cloud networking solutions for AI, data center, campus, and routing environments in the Americas, Europe, the Middle East, Africa, and the Asia-Pacific.",
+"summary_ko": null
+},
+"AON": {
+"sector": "Financial Services",
+"industry": "Insurance Brokers",
+"summary_en": "Aon plc operates as a professional services company in the United States, rest of the Americas, the United Kingdom, Ireland, rest of Europe, the Middle East, Africa, and the Asia Pacific.",
+"summary_ko": null
+},
+"APH": {
+"sector": "Technology",
+"industry": "Electronic Components",
+"summary_en": "Amphenol Corporation, together with its subsidiaries, designs, manufactures, and markets electrical, electronic, and fiber optic connectors in the United States, China, and internationally.",
+"summary_ko": null
+},
+"APP": {
+"sector": "Communication Services",
+"industry": "Advertising Agencies",
+"summary_en": "AppLovin Corporation provides end-to-end artificial intelligence-powered advertising solutions for businesses in the United States and internationally.",
+"summary_ko": null
+},
+"ATMU": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"summary_en": "Atmus Filtration Technologies Inc. designs, manufactures, and sells filtration products under the Fleetguard brand in the United States and internationally.",
+"summary_ko": null
+},
+"AVGO": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "Broadcom Inc. designs, develops, and supplies various semiconductor devices and infrastructure software solutions internationally.",
+"summary_ko": null
+},
+"AXON": {
+"sector": "Industrials",
+"industry": "Aerospace & Defense",
+"summary_en": "Axon Enterprise, Inc. provides public safety technology solutions in the United States and internationally.",
+"summary_ko": null
+},
+"AZO": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"summary_en": "AutoZone, Inc. operates as a retailer and distributor of automotive replacement parts and accessories in the Americas.",
+"summary_ko": null
+},
+"BAC": {
+"sector": "Financial Services",
+"industry": "Banks - Diversified",
+"summary_en": "Bank of America Corporation, through its subsidiaries, provides various financial products and services for individual consumers, small and middle-market businesses, institutional investors, large corporations, and governments worldwide.",
+"summary_ko": null
+},
+"BDX": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "Becton, Dickinson and Company develops, manufactures, and sells medical supplies, devices, laboratory equipment, and diagnostic products for healthcare institutions, physicians, clinical laboratories, reference laboratories, pharmaceutical industry, and the general public worldwide.",
+"summary_ko": null
+},
+"BEKE": {
+"sector": "Real Estate",
+"industry": "Real Estate Services",
+"summary_en": "KE Holdings Inc., through its subsidiaries, engages in operating an integrated online and offline platform for housing transactions and services in the People's Republic of China.",
+"summary_ko": null
+},
+"BIIB": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Biogen Inc. discovers, develops, manufactures, and delivers therapies in the United States, Europe, Germany, Asia, and internationally.",
+"summary_ko": null
+},
+"BKNG": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Booking Holdings Inc., together with its subsidiaries, provides online and traditional travel and restaurant reservations and related services in the United States, the Netherlands, the United Kingdom, and internationally.",
+"summary_ko": null
+},
+"BR": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"summary_en": "Broadridge Financial Solutions, Inc. provides investor communications and technology-driven solutions for the financial services industry in the United States and internationally.",
+"summary_ko": null
+},
+"BSX": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "Boston Scientific Corporation develops, manufactures, and markets medical devices for use in various interventional medical specialties worldwide.",
+"summary_ko": null
+},
+"BX": {
+"sector": "Financial Services",
+"industry": "Asset Management",
+"summary_en": "Blackstone Inc. is an alternative asset management firm specializing in private equity, venture capital, real estate, hedge fund solutions, credit, secondary funds of funds, public debt and equity and multi-asset class strategies.",
+"summary_ko": null
+},
+"C": {
+"sector": "Financial Services",
+"industry": "Banks - Diversified",
+"summary_en": "Citigroup Inc., a diversified financial service holding company, provides various financial products and services to consumers, corporations, governments, and institutions.",
+"summary_ko": null
+},
+"CARG": {
+"sector": "Communication Services",
+"industry": "Internet Content & Information",
+"summary_en": "CarGurus, Inc. operates an online automotive platform for buying and selling vehicles in the United States and internationally.",
+"summary_ko": null
+},
+"CBRE": {
+"sector": "Real Estate",
+"industry": "Real Estate Services",
+"summary_en": "CBRE Group, Inc. operates as a commercial real estate services and investment company in the United States, the United Kingdom, and internationally.",
+"summary_ko": null
+},
+"CCI": {
+"sector": "Real Estate",
+"industry": "REIT - Specialty",
+"summary_en": "Crown Castle owns, operates and leases approximately 40,000 cell towers across the U.S. This nationwide portfolio serves as the foundation of wireless connectivity that provides cities and communities access to essential data, technology and wireless service  bringing information, ideas, innovations and the connectivity of modern life to help people and businesses thrive.",
+"summary_ko": null
+},
+"CCSI": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Consensus Cloud Solutions, Inc., together with its subsidiaries, provides information delivery services with a software-as-a-service platform in the United States, Canada, Ireland, and internationally.",
+"summary_ko": null
+},
+"CDNS": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Cadence Design Systems, Inc. develops computational, AI-driven software, hardware, and silicon intellectual property products and solutions.",
+"summary_ko": null
+},
+"CEG": {
+"sector": "Utilities",
+"industry": "Utilities - Independent Power Producers",
+"summary_en": "Constellation Energy Corporation produces and sells energy products and services in the United States.",
+"summary_ko": null
+},
+"CF": {
+"sector": "Basic Materials",
+"industry": "Agricultural Inputs",
+"summary_en": "CF Industries Holdings, Inc., together with its subsidiaries, engages in the production of ammonia in North America, Europe, and internationally.",
+"summary_ko": null
+},
+"CFG": {
+"sector": "Financial Services",
+"industry": "Banks - Regional",
+"summary_en": "Citizens Financial Group, Inc. operates as the bank holding company that provides retail and commercial banking products and services to individuals, small businesses, middle-market companies, large corporations, and institutions in the United States.",
+"summary_ko": null
+},
+"CHH": {
+"sector": "Consumer Cyclical",
+"industry": "Lodging",
+"summary_en": "Choice Hotels International, Inc., together with its subsidiaries, operates as a hotel franchisor in the United States and internationally.",
+"summary_ko": null
+},
+"CIEN": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"summary_en": "Ciena Corporation, a network technology company, provides hardware, software, and services for various network operators in the Americas, Europe, the Middle East, Africa, the Asia Pacific, Japan, and India.",
+"summary_ko": null
+},
+"CL": {
+"sector": "Consumer Defensive",
+"industry": "Household & Personal Products",
+"summary_en": "Colgate-Palmolive Company, together with its subsidiaries, manufactures and sells consumer products in the United States and internationally.",
+"summary_ko": null
+},
+"CMCSA": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"summary_en": "Comcast Corporation operates as a media and technology company worldwide.",
+"summary_ko": null
+},
+"COF": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"summary_en": "Capital One Financial Corporation operates as the financial services holding company for the Capital One, National Association, which engages in the provision of various financial products and services in the United States, Canada, and the United Kingdom.",
+"summary_ko": null
+},
+"COIN": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"summary_en": "Coinbase Global, Inc. operates platform for crypto assets in the United States and internationally.",
+"summary_ko": null
+},
+"COO": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "The Cooper Companies, Inc., together with its subsidiaries, develops, manufactures, and markets contact lens wearers.",
+"summary_ko": null
+},
+"COP": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "ConocoPhillips explores for, produces, transports, and markets crude oil, bitumen, natural gas, liquefied natural gas (LNG), and natural gas liquids.",
+"summary_ko": null
+},
+"CPAY": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Corpay, Inc. operates as a payments company that helps businesses and consumers to manage and pay their expenses.",
+"summary_ko": null
+},
+"CPRT": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"summary_en": "Copart, Inc. provides online auctions and vehicle remarketing services in the United States, the United Kingdom, Germany, Brazil, Canada, the United Arab Emirates, Spain, Finland, Oman, the Republic of Ireland, and Bahrain.",
+"summary_ko": null
+},
+"CRM": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Salesforce, Inc. provides customer relationship management technology services that connect companies and customers together in the United States, Europe, and the Asia Pacific.",
+"summary_ko": null
+},
+"CRMD": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "CorMedix Inc., a biopharmaceutical company, focuses on developing and commercializing therapeutic products for life-threatening diseases and conditions in the United States.",
+"summary_ko": null
+},
+"CROX": {
+"sector": "Consumer Cyclical",
+"industry": "Footwear & Accessories",
+"summary_en": "Crocs, Inc. together with its subsidiaries, designs, develops, manufactures, markets, distributes, and sells casual lifestyle footwear and accessories for men, women, and kids under the Crocs and HEYDUDE Brands in the United States and internationally.",
+"summary_ko": null
+},
+"CRWD": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "CrowdStrike Holdings, Inc. provides cybersecurity solutions in the United States and internationally.",
+"summary_ko": null
+},
+"CSCO": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"summary_en": "Cisco Systems, Inc. designs, develops, and sells technologies to power, help, secure, and draw insights from the internet in the Americas, Europe, the Middle East, Africa, the Asia Pacific, Japan, and China.",
+"summary_ko": null
+},
+"CSL": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"summary_en": "Carlisle Companies Incorporated operates as a manufacturer and supplier of building envelope products and solutions in the United States, Europe, North America, and internationally.",
+"summary_ko": null
+},
+"CSX": {
+"sector": "Industrials",
+"industry": "Railroads",
+"summary_en": "CSX Corporation, together with its subsidiaries, provides rail-based freight transportation services in the United States and Canada.",
+"summary_ko": null
+},
+"CTAS": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"summary_en": "Cintas Corporation provides corporate identity uniforms and other garments in the United States, Canada, and Latin America.",
+"summary_ko": null
+},
+"CVNA": {
+"sector": "Consumer Cyclical",
+"industry": "Auto & Truck Dealerships",
+"summary_en": "Carvana Co., together with its subsidiaries, operates an e-commerce platform for buying and selling used cars.",
+"summary_ko": null
+},
+"CVX": {
+"sector": "Energy",
+"industry": "Oil & Gas Integrated",
+"summary_en": "Chevron Corporation, through its subsidiaries, engages in the integrated energy and chemicals operations.",
+"summary_ko": null
+},
+"D": {
+"sector": "Utilities",
+"industry": "Utilities - Regulated Electric",
+"summary_en": "Dominion Energy, Inc. provides regulated electricity and natural gas services in the United States.",
+"summary_ko": null
+},
+"DD": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"summary_en": "DuPont de Nemours, Inc. provides technology-based materials and solutions in the United States, Canada, the Asia Pacific, Latin America, Europe, the Middle East, and Africa.",
+"summary_ko": null
+},
+"DDOG": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Datadog, Inc. operates an observability and security platform for cloud applications in the United States and internationally.",
+"summary_ko": null
+},
+"DECK": {
+"sector": "Consumer Cyclical",
+"industry": "Footwear & Accessories",
+"summary_en": "Deckers Outdoor Corporation, together with its subsidiaries, designs, markets, and distributes footwear, apparel, and accessories for casual lifestyle use and high-performance activities in the United States and internationally.",
+"summary_ko": null
+},
+"DELL": {
+"sector": "Technology",
+"industry": "Computer Hardware",
+"summary_en": "Dell Technologies Inc. designs, develops, manufactures, markets, sells, and supports various comprehensive and integrated solutions, products, and services in the Americas, Europe, the Middle East, Asia, and internationally.",
+"summary_ko": null
+},
+"DGX": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"summary_en": "Quest Diagnostics Incorporated provides diagnostic testing and services in the United States.",
+"summary_ko": null
+},
+"DHI": {
+"sector": "Consumer Cyclical",
+"industry": "Residential Construction",
+"summary_en": "D.R. Horton, Inc. operates as a homebuilding company in East, North, Southeast, South Central, Southwest, and Northwest regions in the United States.",
+"summary_ko": null
+},
+"DHR": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"summary_en": "Danaher Corporation designs, manufactures, and markets professional, medical, research, and industrial products and services in the United States, China, and internationally.",
+"summary_ko": null
+},
+"DIS": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "The Walt Disney Company operates as an entertainment company in Americas, Europe, and the Asia Pacific.",
+"summary_ko": null
+},
+"DLTR": {
+"sector": "Consumer Defensive",
+"industry": "Discount Stores",
+"summary_en": "Dollar Tree, Inc. operates retail discount stores under the Dollar Tree and Dollar Tree Canada brands in the United States and Canada.",
+"summary_ko": null
+},
+"DXCM": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "DexCom, Inc., a medical device company, focuses on the design, development, and commercialization of continuous glucose monitoring (CGM) systems for the management of diabetes and metabolic health in the United States and internationally.",
+"summary_ko": null
+},
+"EBAY": {
+"sector": "Consumer Cyclical",
+"industry": "Internet Retail",
+"summary_en": "eBay Inc., together with its subsidiaries, operates marketplace platforms that connect buyers and sellers in the United States, the United Kingdom, China, Germany, and internationally.",
+"summary_ko": null
+},
+"ECL": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"summary_en": "Ecolab Inc. provides water, hygiene, and infection prevention solutions and services in the United States and internationally.",
+"summary_ko": null
+},
+"EFX": {
+"sector": "Industrials",
+"industry": "Consulting Services",
+"summary_en": "Equifax Inc. operates as a data, analytics, and technology company.",
+"summary_ko": null
+},
+"EHC": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"summary_en": "Encompass Health Corporation operates inpatient rehabilitation hospitals in the United States and Puerto Rico.",
+"summary_ko": null
+},
+"ENTG": {
+"sector": "Technology",
+"industry": "Semiconductor Equipment & Materials",
+"summary_en": "Entegris, Inc. provides advanced materials and process solutions for the semiconductor and other high-technology industries in North America, Taiwan, South Korea, Japan, China, Europe, and Southeast Asia.",
+"summary_ko": null
+},
+"EOG": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "EOG Resources, Inc., together with its subsidiaries, explores for, develops, produces, and markets crude oil, natural gas liquids, and natural gas in producing basins in the United States, the Republic of Trinidad and Tobago, and internationally.",
+"summary_ko": null
+},
+"EPD": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "Enterprise Products Partners L.P. provides midstream energy services to producers and consumers of natural gas, natural gas liquids (NGLs), crude oil, petrochemicals, and refined products.",
+"summary_ko": null
+},
+"EQIX": {
+"sector": "Real Estate",
+"industry": "REIT - Specialty",
+"summary_en": "Equinix, Inc. has its digital infrastructure, data center footprint and interconnected ecosystems empower innovations that enhance work, life and planet.",
+"summary_ko": null
+},
+"ESS": {
+"sector": "Real Estate",
+"industry": "REIT - Residential",
+"summary_en": "Essex Property Trust, Inc., an S&P 500 company, is a fully integrated real estate investment trust.",
+"summary_ko": null
+},
+"ETN": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Eaton Corporation plc operates as a power management company in the United States, Canada, Latin America, Europe, and the Asia Pacific.",
+"summary_ko": null
+},
+"EW": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "Edwards Lifesciences Corporation provides products and technologies to treat advanced cardiovascular diseases in the United States, Europe, Japan, and internationally.",
+"summary_ko": null
+},
+"EXE": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "Expand Energy Corporation operates as an independent natural gas production company in the United States.",
+"summary_ko": null
+},
+"EXEL": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Exelixis, Inc., an oncology company, focuses on the discovery, development, and commercialization of new medicines for difficult-to-treat cancers in the United States.",
+"summary_ko": null
+},
+"EXPD": {
+"sector": "Industrials",
+"industry": "Integrated Freight & Logistics",
+"summary_en": "Expeditors International of Washington, Inc., together with its subsidiaries, provides logistics services in the Americas, North Asia, South Asia, Europe, and Middle East, Africa, and India.",
+"summary_ko": null
+},
+"EXPE": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Expedia Group, Inc. operates as an online travel company in the United States and internationally.",
+"summary_ko": null
+},
+"FANG": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "Diamondback Energy, Inc., an independent oil and natural gas company, acquires, develops, explores, and exploits unconventional, onshore oil and natural gas reserves in the Permian Basin in West Texas, the United States.",
+"summary_ko": null
+},
+"FAST": {
+"sector": "Industrials",
+"industry": "Industrial Distribution",
+"summary_en": "Fastenal Company, together with its subsidiaries, engages in the wholesale distribution of industrial and construction supplies in the United States, Canada, Mexico, and internationally.",
+"summary_ko": null
+},
+"FCNCA": {
+"sector": "Financial Services",
+"industry": "Banks - Regional",
+"summary_en": "First Citizens BancShares, Inc. operates as the holding company for First-Citizens Bank & Trust Company that provides retail and commercial banking services to individuals, businesses, and professionals in the United States and internationally.",
+"summary_ko": null
+},
+"FDX": {
+"sector": "Industrials",
+"industry": "Integrated Freight & Logistics",
+"summary_en": "FedEx Corporation, together with its subsidiaries, provides transportation, e-commerce, and business services in the United States and internationally.",
+"summary_ko": null
+},
+"FIX": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"summary_en": "Comfort Systems USA, Inc., together with its subsidiaries, provides mechanical and electrical installation, renovation, maintenance, repair, and replacement services for the mechanical and electrical services industry in the United States.",
+"summary_ko": null
+},
+"FOXA": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "Fox Corporation operates as a news, sports, and entertainment company in the United States.",
+"summary_ko": null
+},
+"FTI": {
+"sector": "Energy",
+"industry": "Oil & Gas Equipment & Services",
+"summary_en": "TechnipFMC plc engages in the oil and natural gas projects, technologies, systems, and services businesses in Europe, Central Asia, North America, Latin America, the Asia Pacific, Africa, the Middle East, and internationally.",
+"summary_ko": null
+},
+"FTNT": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Fortinet, Inc. provides cybersecurity and convergence of networking and security solutions worldwide.",
+"summary_ko": null
+},
+"FUTU": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"summary_en": "Futu Holdings Limited engages in the provision of digitalized securities brokerage and wealth management product distribution service in Hong Kong and internationally.",
+"summary_ko": null
+},
+"FWONA": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "Formula One Group, together with its subsidiaries, engages in the motorsports business in the United States, the United Kingdom, Spain, and internationally.",
+"summary_ko": null
+},
+"GEN": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Gen Digital Inc. engages in the provision of cyber safety and trust-based solutions for individuals, families, and small businesses.",
+"summary_ko": null
+},
+"GEV": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "GE Vernova Inc., an energy company, engages in the provision of various products and services that generate, transfer, orchestrate, convert, and store electricity in the United States, Europe, Asia, the Middle East, and Africa.",
+"summary_ko": null
+},
+"GFF": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"summary_en": "Griffon Corporation, through its subsidiaries, provides home and building, and consumer and professional products in the United States, Canada, Australia, and internationally.",
+"summary_ko": null
+},
+"GILD": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Gilead Sciences, Inc., a biopharmaceutical company, discovers, develops, and commercializes medicines in the areas of unmet medical need in the United States, Europe, and internationally.",
+"summary_ko": null
+},
+"GLW": {
+"sector": "Technology",
+"industry": "Electronic Components",
+"summary_en": "Corning Incorporated operates in optical communications, display, specialty materials, automotive, and life sciences businesses in the United States, Canada, Mexico, Japan, Taiwan, China, South Korea, Germany, and internationally.",
+"summary_ko": null
+},
+"GM": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Manufacturers",
+"summary_en": "General Motors Company designs, builds, and sells trucks, crossovers, cars, and automobile parts worldwide.",
+"summary_ko": null
+},
+"GOOGL": {
+"sector": "Communication Services",
+"industry": "Internet Content & Information",
+"summary_en": "Alphabet Inc. offers various products and platforms in the United States, Europe, the Middle East, Africa, the Asia-Pacific, Canada, and Latin America.",
+"summary_ko": null
+},
+"GPN": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"summary_en": "Global Payments Inc. provides payment technology and software solutions for card, check, and digital-based payments in the Americas, Europe, and the Asia-Pacific.",
+"summary_ko": null
+},
+"GPOR": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "Gulfport Energy Corporation engages in the acquisition, exploration, and production of natural gas, crude oil, and natural gas liquids in the United States.",
+"summary_ko": null
+},
+"GSAT": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"summary_en": "Globalstar, Inc. provides mobile satellite services in the United States, Canada, Europe, Central and South America, and internationally.",
+"summary_ko": null
+},
+"HAL": {
+"sector": "Energy",
+"industry": "Oil & Gas Equipment & Services",
+"summary_en": "Halliburton Company provides products and services to the energy industry worldwide.",
+"summary_ko": null
+},
+"HALO": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Halozyme Therapeutics, Inc., a biopharmaceutical company, researches, develops, and commercializes of proprietary enzymes and devices in the United States, Switzerland, Belgium, Japan, and internationally.",
+"summary_ko": null
+},
+"HBAN": {
+"sector": "Financial Services",
+"industry": "Banks - Regional",
+"summary_en": "Huntington Bancshares Incorporated operates as the bank holding company for The Huntington National Bank that provides commercial, consumer, and mortgage banking services.",
+"summary_ko": null
+},
+"HCA": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"summary_en": "HCA Healthcare, Inc., through its subsidiaries, provides health care services in the United States.",
+"summary_ko": null
+},
+"HLT": {
+"sector": "Consumer Cyclical",
+"industry": "Lodging",
+"summary_en": "Hilton Worldwide Holdings Inc., a hospitality company, engages in managing, franchising, and leasing hotels and resorts.",
+"summary_ko": null
+},
+"HON": {
+"sector": "Industrials",
+"industry": "Conglomerates",
+"summary_en": "Honeywell International Inc. engages in the industrial automation, building automation, and energy and sustainability solutions businesses in the United States, Europe, and internationally.",
+"summary_ko": null
+},
+"HWM": {
+"sector": "Industrials",
+"industry": "Aerospace & Defense",
+"summary_en": "Howmet Aerospace Inc. provides advanced engineered solutions for the aerospace and transportation industries in the United States, Japan, France, Germany, the United Kingdom, Mexico, Italy, Canada, Poland, China, and internationally.",
+"summary_ko": null
+},
+"IBKR": {
+"sector": "Financial Services",
+"industry": "Capital Markets",
+"summary_en": "Interactive Brokers Group, Inc. operates as an automated electronic broker in the United States and internationally.",
+"summary_ko": null
+},
+"IDXX": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"summary_en": "IDEXX Laboratories, Inc. develops, manufactures, and distributes products for the companion animal veterinary, livestock and poultry, dairy, and water testing industries in the United States and internationally.",
+"summary_ko": null
+},
+"INTU": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Intuit Inc. provides financial management, payments and capital, compliance, and marketing products and services in the United States.",
+"summary_ko": null
+},
+"INVH": {
+"sector": "Real Estate",
+"industry": "REIT - Residential",
+"summary_en": "Invitation Homes Inc., is nation's premier single-family home leasing and management company, helping to expand housing through new development and strategic partnerships.",
+"summary_ko": null
+},
+"IQV": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"summary_en": "IQVIA Holdings Inc. provides clinical research services, commercial insights, and healthcare intelligence to the life sciences and healthcare industries in the Americas, Europe, Africa, and the Asia-Pacific.",
+"summary_ko": null
+},
+"IR": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Ingersoll Rand Inc. provides mission-critical air, fluid, clean energy, and medical technologies services and solutions worldwide.",
+"summary_ko": null
+},
+"IRMD": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "IRADIMED CORPORATION develops, manufactures, markets, and distributes magnetic resonance imaging (MRI) compatible intravenous infusion pump systems and MRI compatible patient vital signs monitoring systems and related accessories.",
+"summary_ko": null
+},
+"ISRG": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "Intuitive Surgical, Inc. develops, manufactures, and markets products that enable physicians and healthcare providers to enhance the quality of and access to minimally invasive care in the United States and internationally.",
+"summary_ko": null
+},
+"IT": {
+"sector": "Technology",
+"industry": "Information Technology Services",
+"summary_en": "Gartner, Inc. provides business and technology insights to support decision-making and performance on an organization's mission-critical priorities in the United States, Canada, Europe, the Middle East, Africa, and internationally.",
+"summary_ko": null
+},
+"ITRN": {
+"sector": "Technology",
+"industry": "Scientific & Technical Instruments",
+"summary_en": "Ituran Location and Control Ltd., together with its subsidiaries, provides location-based telematics services and machine-to-machine telematics products in Israel, Brazil, and internationally.",
+"summary_ko": null
+},
+"ITT": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "ITT Inc., together with its subsidiaries, manufactures and sells engineered critical components and customized technology solutions for the transportation, industrial, and energy markets.",
+"summary_ko": null
+},
+"ITW": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Illinois Tool Works Inc. provides industrial products and equipment in North America, Europe, the Middle East, Africa, the Asia Pacific, and South America.",
+"summary_ko": null
+},
+"J": {
+"sector": "Industrials",
+"industry": "Engineering & Construction",
+"summary_en": "Jacobs Solutions Inc. engages in the infrastructure and advanced facilities, and consulting businesses in the United States, Europe, Canada, India, Asia, Australia, New Zealand, the Middle East, and Africa.",
+"summary_ko": null
+},
+"JAZZ": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Jazz Pharmaceuticals plc identifies, develops, and commercializes pharmaceutical products in the United States, Europe, and internationally.",
+"summary_ko": null
+},
+"JLL": {
+"sector": "Real Estate",
+"industry": "Real Estate Services",
+"summary_en": "Jones Lang LaSalle Incorporated operates as a commercial real estate and investment management company.",
+"summary_ko": null
+},
+"JNJ": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Johnson & Johnson, together with its subsidiaries, engages in the research and development, manufacture, and sale of a range of products in the healthcare field worldwide.",
+"summary_ko": null
+},
+"KLAC": {
+"sector": "Technology",
+"industry": "Semiconductor Equipment & Materials",
+"summary_en": "KLA Corporation, together with its subsidiaries, provides process control and process-enabling solutions for manufacturing wafers, reticles/masks, chemicals/materials, integrated circuits (ICs), packaged ICs, and printed circuit boards.",
+"summary_ko": null
+},
+"KMT": {
+"sector": "Industrials",
+"industry": "Tools & Accessories",
+"summary_en": "Kennametal Inc. engages in development and application of tungsten carbides, ceramics, and hard materials and solutions worldwide.",
+"summary_ko": null
+},
+"KO": {
+"sector": "Consumer Defensive",
+"industry": "Beverages - Non-Alcoholic",
+"summary_en": "The Coca-Cola Company, a beverage company, manufactures and sells various nonalcoholic beverages in the United States and internationally.",
+"summary_ko": null
+},
+"KR": {
+"sector": "Consumer Defensive",
+"industry": "Grocery Stores",
+"summary_en": "The Kroger Co. operates as a food and drug retailer in the United States.",
+"summary_ko": null
+},
+"LAUR": {
+"sector": "Consumer Defensive",
+"industry": "Education & Training Services",
+"summary_en": "Laureate Education, Inc., together with its subsidiaries, offers higher education programs and services to students through a portfolio of higher education institutions in Mexico, Peru, and the United States.",
+"summary_ko": null
+},
+"LEN": {
+"sector": "Consumer Cyclical",
+"industry": "Residential Construction",
+"summary_en": "Lennar Corporation, together with its subsidiaries, operates as a homebuilder primarily under the Lennar brand in the United States.",
+"summary_ko": null
+},
+"LH": {
+"sector": "Healthcare",
+"industry": "Diagnostics & Research",
+"summary_en": "Labcorp Holdings Inc. provides laboratory services.",
+"summary_ko": null
+},
+"LIN": {
+"sector": "Basic Materials",
+"industry": "Specialty Chemicals",
+"summary_en": "Linde plc operates as an industrial gas company worldwide.",
+"summary_ko": null
+},
+"LLY": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Eli Lilly and Company discovers, develops, manufactures, and markets human pharmaceutical products in the United States, Europe, China, Japan, and internationally.",
+"summary_ko": null
+},
+"LNG": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "Cheniere Energy, Inc., an energy infrastructure company, primarily engages in the liquefied natural gas (LNG) related businesses in the United States.",
+"summary_ko": null
+},
+"LOAR": {
+"sector": "Industrials",
+"industry": "Aerospace & Defense",
+"summary_en": "Loar Holdings Inc., through its subsidiaries, designs, manufactures, and sells aerospace and defense components for aircraft, and aerospace and defense systems in the United States and internationally.",
+"summary_ko": null
+},
+"LRCX": {
+"sector": "Technology",
+"industry": "Semiconductor Equipment & Materials",
+"summary_en": "Lam Research Corporation designs, manufactures, markets, refurbishes, and services semiconductor processing equipment used in the fabrication of integrated circuits in the United States, China, Korea, Taiwan, Japan, Southeast Asia, and Europe.",
+"summary_ko": null
+},
+"LUV": {
+"sector": "Industrials",
+"industry": "Airlines",
+"summary_en": "Southwest Airlines Co. operates as a passenger airline company that provides scheduled air transportation services in the United States and internationally.",
+"summary_ko": null
+},
+"LVS": {
+"sector": "Consumer Cyclical",
+"industry": "Resorts & Casinos",
+"summary_en": "Las Vegas Sands Corp., together with its subsidiaries, owns, develops, and operates integrated resorts in Macao and Singapore.",
+"summary_ko": null
+},
+"MA": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"summary_en": "Mastercard Incorporated, a technology company, provides transaction processing and other payment-related products and services in the United States and internationally.",
+"summary_ko": null
+},
+"MCD": {
+"sector": "Consumer Cyclical",
+"industry": "Restaurants",
+"summary_en": "McDonald's Corporation owns, operates, and franchises restaurants under the McDonald's brand in the United States and internationally.",
+"summary_ko": null
+},
+"MCK": {
+"sector": "Healthcare",
+"industry": "Medical Distribution",
+"summary_en": "McKesson Corporation provides healthcare services in the United States and internationally.",
+"summary_ko": null
+},
+"MCO": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"summary_en": "Moody's Corporation, together with its subsidiaries, operates as an integrated risk assessment firm in the United States, the rest of the Americas, Europe, the Middle East, Africa, and the Asia Pacific.",
+"summary_ko": null
+},
+"MELI": {
+"sector": "Consumer Cyclical",
+"industry": "Internet Retail",
+"summary_en": "MercadoLibre, Inc. operates online commerce platforms in Brazil, Mexico, Argentina, and internationally.",
+"summary_ko": null
+},
+"MET": {
+"sector": "Financial Services",
+"industry": "Insurance - Life",
+"summary_en": "MetLife, Inc., a financial services company, provides insurance, annuities, employee benefits, and asset management services worldwide.",
+"summary_ko": null
+},
+"META": {
+"sector": "Communication Services",
+"industry": "Internet Content & Information",
+"summary_en": "Meta Platforms, Inc. engages in the development of products that enable people to connect and share with friends and family through mobile devices, personal computers, virtual reality (VR) headsets, and AI glasses in the United States, Canada, Europe, Asia-Pacific, and internationally.",
+"summary_ko": null
+},
+"MLM": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"summary_en": "Martin Marietta Materials, Inc., a natural resource-based building materials company, supplies aggregates and heavy-side building materials to the construction industry in the United States and internationally.",
+"summary_ko": null
+},
+"MMM": {
+"sector": "Industrials",
+"industry": "Conglomerates",
+"summary_en": "3M Company provides diversified technology services in the America, the Asia Pacific, Europe, the Middle East, Africa, and internationally.",
+"summary_ko": null
+},
+"MNST": {
+"sector": "Consumer Defensive",
+"industry": "Beverages - Non-Alcoholic",
+"summary_en": "Monster Beverage Corporation, through its subsidiaries, engages in development, marketing, sale, and distribution of energy drink beverages and concentrates in the United States and internationally.",
+"summary_ko": null
+},
+"MO": {
+"sector": "Consumer Defensive",
+"industry": "Tobacco",
+"summary_en": "Altria Group, Inc., through its subsidiaries, manufactures and sells smokeable and oral tobacco products in the United States.",
+"summary_ko": null
+},
+"MPC": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"summary_en": "Marathon Petroleum Corporation, together with its subsidiaries, operates as an integrated downstream energy company in the United States.",
+"summary_ko": null
+},
+"MPLX": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "MPLX LP owns and operates midstream energy infrastructure and logistics assets primarily in the United States.",
+"summary_ko": null
+},
+"MRK": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - General",
+"summary_en": "Merck & Co., Inc. operates as a healthcare company worldwide.",
+"summary_ko": null
+},
+"MSA": {
+"sector": "Industrials",
+"industry": "Security & Protection Services",
+"summary_en": "MSA Safety Incorporated develops, manufactures, and supplies safety products and technology solutions that protect workers and facility infrastructures worldwide.",
+"summary_ko": null
+},
+"MSCI": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"summary_en": "MSCI Inc., together with its subsidiaries, provides research-based data, analytics, and indexes, supported by advanced technology worldwide.",
+"summary_ko": null
+},
+"MSFT": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Microsoft Corporation, a technology company, develops and supports a portfolio of technology solutions for individuals and businesses worldwide.",
+"summary_ko": null
+},
+"MSI": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"summary_en": "Motorola Solutions, Inc. provides public safety, government, defense, and enterprise security solutions in the United States, the United Kingdom, Canada, and internationally.",
+"summary_ko": null
+},
+"MTB": {
+"sector": "Financial Services",
+"industry": "Banks - Regional",
+"summary_en": "M&T Bank Corporation operates as a bank holding company for Manufacturers and Traders Trust Company and Wilmington Trust, National Association that provides retail and commercial banking products and services in the United States.",
+"summary_ko": null
+},
+"MU": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "Micron Technology, Inc. engages in the provision of semiconductor memory and storage products in the United States, Taiwan, Mainland China, other Asia Pacific countries, Japan, Europe, and internationally.",
+"summary_ko": null
+},
+"NBIX": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - Specialty & Generic",
+"summary_en": "Neurocrine Biosciences, Inc. discovers, develops, and commercialize pharmaceuticals for neurological, psychiatric, endocrine, and immunological disorders in the United States and internationally.",
+"summary_ko": null
+},
+"NDAQ": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"summary_en": "Nasdaq, Inc. operates as a technology company that serves capital markets and other industries in the United States and internationally.",
+"summary_ko": null
+},
+"NDSN": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Nordson Corporation engineers, manufactures, and markets products and systems to dispense, apply, and control adhesives, coatings, polymers, sealants, biomaterials, medical components, and other fluids.",
+"summary_ko": null
+},
+"NEE": {
+"sector": "Utilities",
+"industry": "Utilities - Regulated Electric",
+"summary_en": "NextEra Energy, Inc., through its subsidiaries, generates, stores, transmits, distributes, and sells electric power to retail and wholesale customers in North America.",
+"summary_ko": null
+},
+"NEM": {
+"sector": "Basic Materials",
+"industry": "Gold",
+"summary_en": "Newmont Corporation operates as a gold producer.",
+"summary_ko": null
+},
+"NFLX": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "Netflix, Inc. provides entertainment services worldwide.",
+"summary_ko": null
+},
+"NOW": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "ServiceNow, Inc. provides cloud-based solution for digital workflows in the North America, Brazil, Europe, the Middle East and Africa, Asia Pacific, and internationally.",
+"summary_ko": null
+},
+"NTAP": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "NetApp, Inc. develops enterprise software, systems, and services to transform data infrastructures in the United States, Canada, Latin America, Europe, the Middle East, Africa, and the Asia Pacific.",
+"summary_ko": null
+},
+"NTES": {
+"sector": "Communication Services",
+"industry": "Electronic Gaming & Multimedia",
+"summary_en": "NetEase, Inc. engages in online games, music streaming, online intelligent learning services, and internet content services businesses in China and internationally.",
+"summary_ko": null
+},
+"NUTX": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"summary_en": "Nutex Health Inc. operates as a healthcare services and operations company in the United States.",
+"summary_ko": null
+},
+"NVDA": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "NVIDIA Corporation operates as a data center scale AI infrastructure company in the United States, Taiwan, China, Hong Kong, Europe, and internationally.",
+"summary_ko": null
+},
+"NVEC": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "NVE Corporation develops and sells devices that use spintronics, a nanotechnology relying on electron spin to acquire, store, and transmit information in the United States.",
+"summary_ko": null
+},
+"NXPI": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "NXP Semiconductors N.V. provides semiconductor products in the United States, Germany, Japan, South Korea, Taiwan, Singapore, the Netherlands, Mainland China, Hong Kong, and internationally.",
+"summary_ko": null
+},
+"NYT": {
+"sector": "Communication Services",
+"industry": "Publishing",
+"summary_en": "The New York Times Company, together with its subsidiaries, creates, collects, and distributes news and information worldwide.",
+"summary_ko": null
+},
+"O": {
+"sector": "Real Estate",
+"industry": "REIT - Retail",
+"summary_en": "Realty Income Corporation, an S&P 500 company, is real estate partner to the world's leading companies.",
+"summary_ko": null
+},
+"ODFL": {
+"sector": "Industrials",
+"industry": "Trucking",
+"summary_en": "Old Dominion Freight Line, Inc. operates as a less-than-truckload motor carrier in the United States and North America.",
+"summary_ko": null
+},
+"OHI": {
+"sector": "Real Estate",
+"industry": "REIT - Healthcare Facilities",
+"summary_en": "Omega Healthcare Investors, Inc. is a real estate investment trust that invests in the long-term healthcare industry, primarily in skilled nursing and assisted living facilities.",
+"summary_ko": null
+},
+"OKTA": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Okta, Inc. operates as an identity partner in the United States and internationally.",
+"summary_ko": null
+},
+"ONC": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "BeOne Medicines AG, an oncology company, engages in discovering and developing various treatments for cancer patients in the United States, China, Europe, and internationally.",
+"summary_ko": null
+},
+"ORCL": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Oracle Corporation offers products and services that build, run and support enterprise information technology frameworks worldwide.",
+"summary_ko": null
+},
+"ORLY": {
+"sector": "Consumer Cyclical",
+"industry": "Auto Parts",
+"summary_en": "O'Reilly Automotive, Inc., together with its subsidiaries, operates as a retailer and supplier of automotive aftermarket parts, tools, supplies, equipment, and accessories in the United States, Puerto Rico, Mexico, and Canada.",
+"summary_ko": null
+},
+"PANW": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Palo Alto Networks, Inc. provides cybersecurity solutions in the Americas, Europe, the Middle East, Africa, the Asia Pacific, and Japan.",
+"summary_ko": null
+},
+"PAYS": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Paysign, Inc. provides prepaid card programs, patient affordability offerings, digital banking, life science software technology solutions, and integrated payment processing services for businesses, consumers, and government institutions in the United States.",
+"summary_ko": null
+},
+"PAYX": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Paychex, Inc., together with its subsidiaries, provides human capital management solutions (HCM) for human resources, payroll processing, employee benefits, and insurance services for small to medium-sized businesses in the United States, Europe, Canada, India, and Israel.",
+"summary_ko": null
+},
+"PDD": {
+"sector": "Consumer Cyclical",
+"industry": "Internet Retail",
+"summary_en": "PDD Holdings Inc., a multinational commerce group that owns and operates a portfolio of businesses.",
+"summary_ko": null
+},
+"PEP": {
+"sector": "Consumer Defensive",
+"industry": "Beverages - Non-Alcoholic",
+"summary_en": "PepsiCo, Inc. engages in the manufacture, marketing, distribution, and sale of various beverages and convenient foods worldwide.",
+"summary_ko": null
+},
+"PG": {
+"sector": "Consumer Defensive",
+"industry": "Household & Personal Products",
+"summary_en": "The Procter & Gamble Company provides branded consumer packaged goods worldwide.",
+"summary_ko": null
+},
+"PHM": {
+"sector": "Consumer Cyclical",
+"industry": "Residential Construction",
+"summary_en": "PulteGroup, Inc., through its subsidiaries, engages in the homebuilding business in the United States.",
+"summary_ko": null
+},
+"PLD": {
+"sector": "Real Estate",
+"industry": "REIT - Industrial",
+"summary_en": "Prologis, Inc. don't just lead the industry, they define it.",
+"summary_ko": null
+},
+"PLTR": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Palantir Technologies Inc. builds and deploys software platforms for the intelligence community to assist in counterterrorism investigations and operations in the United States, the United Kingdom, and internationally.",
+"summary_ko": null
+},
+"PM": {
+"sector": "Consumer Defensive",
+"industry": "Tobacco",
+"summary_en": "Philip Morris International Inc. operates as a tobacco company.",
+"summary_ko": null
+},
+"PNC": {
+"sector": "Financial Services",
+"industry": "Banks - Regional",
+"summary_en": "The PNC Financial Services Group, Inc. operates as a diversified financial services company in the United States.",
+"summary_ko": null
+},
+"PR": {
+"sector": "Energy",
+"industry": "Oil & Gas E&P",
+"summary_en": "Permian Resources Corporation, an independent oil and natural gas company, focuses on the development of crude oil and associated liquids-rich natural gas reserves in the United States.",
+"summary_ko": null
+},
+"PSA": {
+"sector": "Real Estate",
+"industry": "REIT - Industrial",
+"summary_en": "Public Storage is a REIT that primarily acquires, develops, owns, and operates self-storage facilities.",
+"summary_ko": null
+},
+"PSX": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"summary_en": "Phillips 66 operates as an integrated downstream energy provider in the United States, the United Kingdom, Germany, and internationally.",
+"summary_ko": null
+},
+"PTC": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "PTC Inc. operates as software company in the Americas, Europe, and the Asia Pacific.",
+"summary_ko": null
+},
+"PYPL": {
+"sector": "Financial Services",
+"industry": "Credit Services",
+"summary_en": "PayPal Holdings, Inc. operates a technology platform that enables digital payments for merchants and consumers worldwide.",
+"summary_ko": null
+},
+"QLYS": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Qualys, Inc. provides cloud-based platform delivering information technology (IT), security, and compliance solutions in the United States and internationally.",
+"summary_ko": null
+},
+"RBA": {
+"sector": "Industrials",
+"industry": "Specialty Business Services",
+"summary_en": "RB Global, Inc. operates a marketplace that provides insights, services, and transaction solutions for buyers and sellers of commercial assets and vehicles worldwide.",
+"summary_ko": null
+},
+"RCL": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Royal Caribbean Cruises Ltd. operates as a cruise company worldwide.",
+"summary_ko": null
+},
+"REGN": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Regeneron Pharmaceuticals, Inc. discovers, invents, develops, manufactures, and commercializes medicines to treat various diseases worldwide.",
+"summary_ko": null
+},
+"RL": {
+"sector": "Consumer Cyclical",
+"industry": "Apparel Manufacturing",
+"summary_en": "Ralph Lauren Corporation designs, markets, and distributes lifestyle products in North America, Europe, Asia, and internationally.",
+"summary_ko": null
+},
+"RMD": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "ResMed Inc. engages in the digital health and cloud-connected medical devices business in the United States and internationally.",
+"summary_ko": null
+},
+"ROL": {
+"sector": "Consumer Cyclical",
+"industry": "Personal Services",
+"summary_en": "Rollins, Inc., through its subsidiaries, provides pest and wildlife control services and protection to residential and commercial customers in the United States and internationally.",
+"summary_ko": null
+},
+"ROP": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Roper Technologies, Inc. designs and develops vertical software and technology enabled products in the United States, Canada, Europe, Asia, and internationally.",
+"summary_ko": null
+},
+"RPRX": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Royalty Pharma plc operates as a buyer of biopharmaceutical royalties and a funder of innovation in the biopharmaceutical industry in the United States.",
+"summary_ko": null
+},
+"RRR": {
+"sector": "Consumer Cyclical",
+"industry": "Resorts & Casinos",
+"summary_en": "Red Rock Resorts, Inc., through its interest in Station Casinos LLC, develops and manages casino and entertainment properties in the United States.",
+"summary_ko": null
+},
+"RSG": {
+"sector": "Industrials",
+"industry": "Waste Management",
+"summary_en": "Republic Services, Inc., together with its subsidiaries, offers environmental services in the United States and Canada.",
+"summary_ko": null
+},
+"SBAC": {
+"sector": "Real Estate",
+"industry": "REIT - Specialty",
+"summary_en": "SBA Communications Corporation is a leading independent owner and operator of wireless communications infrastructure, including tower structures, rooftops and other structures that support antennas used for wireless communications.",
+"summary_ko": null
+},
+"SCCO": {
+"sector": "Basic Materials",
+"industry": "Copper",
+"summary_en": "Southern Copper Corporation engages in mining, exploring, smelting, and refining copper and other minerals in Mexico, the United States, Peru, Brazil, Chile, and Other American countries.",
+"summary_ko": null
+},
+"SE": {
+"sector": "Consumer Cyclical",
+"industry": "Internet Retail",
+"summary_en": "Sea Limited, through its subsidiaries, operates as a technology company in Southeast Asia, Latin America, the rest of Asia, and internationally.",
+"summary_ko": null
+},
+"SNA": {
+"sector": "Industrials",
+"industry": "Tools & Accessories",
+"summary_en": "Snap-on Incorporated manufactures and markets tools, equipment, diagnostics, and repair information and systems solutions for professional users worldwide.",
+"summary_ko": null
+},
+"SNDK": {
+"sector": "Technology",
+"industry": "Computer Hardware",
+"summary_en": "Sandisk Corporation develops, manufactures, and sells data storage devices and solutions using NAND flash technology in the Americas, Europe, the Middle East, Africa, Asia, and internationally.",
+"summary_ko": null
+},
+"SNPS": {
+"sector": "Technology",
+"industry": "Software - Infrastructure",
+"summary_en": "Synopsys, Inc. provides design IP solutions in the semiconductor and electronics industries.",
+"summary_ko": null
+},
+"SOLV": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "Solventum Corporation, a healthcare company, develops, manufactures, and commercializes a portfolio of solutions to address critical customer and patient needs in the United States and internationally.",
+"summary_ko": null
+},
+"SPGI": {
+"sector": "Financial Services",
+"industry": "Financial Data & Stock Exchanges",
+"summary_en": "S&P Global Inc., together with its subsidiaries, provides benchmarks, data, analytics, and workflow solutions in the global capital, energy and commodity, and automotive markets.",
+"summary_ko": null
+},
+"STLD": {
+"sector": "Basic Materials",
+"industry": "Steel",
+"summary_en": "Steel Dynamics, Inc., together with its subsidiaries, operates as a steel producer and metal recycler in the United States.",
+"summary_ko": null
+},
+"STX": {
+"sector": "Technology",
+"industry": "Computer Hardware",
+"summary_en": "Seagate Technology Holdings plc engages in providing data storage solutions in Singapore, the United States, the Netherlands, and internationally.",
+"summary_ko": null
+},
+"SUI": {
+"sector": "Real Estate",
+"industry": "REIT - Residential",
+"summary_en": "Sun Communities, Inc. became a publicly owned corporation in December 1993.",
+"summary_ko": null
+},
+"SYM": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Symbotic Inc., an automation technology company, develops technologies to enhance operating efficiencies in modern warehouses.",
+"summary_ko": null
+},
+"TCOM": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Trip.com Group Limited, through its subsidiaries, operates as a travel service provider for accommodation reservation, transportation ticketing, packaged tours, in-destination, corporate travel management, and other travel-related services in China and internationally.",
+"summary_ko": null
+},
+"TDG": {
+"sector": "Industrials",
+"industry": "Aerospace & Defense",
+"summary_en": "TransDigm Group Incorporated designs, produces, and supplies aircraft components in the United States and internationally.",
+"summary_ko": null
+},
+"TECH": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Bio-Techne Corporation, together with its subsidiaries, develops, manufactures, and sells life science reagents, instruments, and services for the research, diagnostics, and bioprocessing markets worldwide.",
+"summary_ko": null
+},
+"TER": {
+"sector": "Technology",
+"industry": "Semiconductor Equipment & Materials",
+"summary_en": "Teradyne, Inc. engages in the design, development, manufacture, and sale of automated test systems and robotics products in the United States, Asia Pacific, Europe, the Middle East, and Africa.",
+"summary_ko": null
+},
+"TGTX": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "TG Therapeutics, Inc., a commercial stage biopharmaceutical company, focuses on the acquisition, development, and commercialization of novel treatments for B-cell mediated diseases in the United States and internationally.",
+"summary_ko": null
+},
+"THC": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"summary_en": "Tenet Healthcare Corporation operates as a diversified healthcare services company in the United States.",
+"summary_ko": null
+},
+"TKO": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "TKO Group Holdings, Inc. operates as a sports and entertainment company.",
+"summary_ko": null
+},
+"TMUS": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"summary_en": "T-Mobile US, Inc., together with its subsidiaries, provides wireless communications services in the United States, Puerto Rico, and the United States Virgin Islands.",
+"summary_ko": null
+},
+"TPR": {
+"sector": "Consumer Cyclical",
+"industry": "Luxury Goods",
+"summary_en": "Tapestry, Inc. provides accessories and lifestyle brand products in North America, Greater China, rest of Asia, and internationally.",
+"summary_ko": null
+},
+"TRGP": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "Targa Resources Corp., together with its subsidiaries, owns, operates, acquires, and develops a portfolio of complementary domestic infrastructure assets in North America.",
+"summary_ko": null
+},
+"TRV": {
+"sector": "Financial Services",
+"industry": "Insurance - Property & Casualty",
+"summary_en": "The Travelers Companies, Inc., through its subsidiaries, provides a range of commercial and personal property, and casualty insurance products and services to businesses, government units, associations, and individuals in the United States, Canada, and internationally.",
+"summary_ko": null
+},
+"TXN": {
+"sector": "Technology",
+"industry": "Semiconductors",
+"summary_en": "Texas Instruments Incorporated designs, manufactures, and sells semiconductors to electronics designers and manufacturers in the United States, China, the rest of Asia, Europe, the Middle East, Africa, Japan, and internationally.",
+"summary_ko": null
+},
+"UBER": {
+"sector": "Technology",
+"industry": "Software - Application",
+"summary_en": "Uber Technologies, Inc. develops and operates proprietary technology applications in the United States, Canada, Latin America, Europe, the Middle East, Africa, and the Asia Pacific.",
+"summary_ko": null
+},
+"UHS": {
+"sector": "Healthcare",
+"industry": "Medical Care Facilities",
+"summary_en": "Universal Health Services, Inc., through its subsidiaries, owns and operates acute care hospitals, and outpatient and behavioral health care facilities in the United States.",
+"summary_ko": null
+},
+"UI": {
+"sector": "Technology",
+"industry": "Communication Equipment",
+"summary_en": "Ubiquiti Inc. engages in the development of networking technology for service providers, enterprises, and consumers in North America, Europe, the Middle East, Africa, Asia Pacific, South America.",
+"summary_ko": null
+},
+"UNP": {
+"sector": "Industrials",
+"industry": "Railroads",
+"summary_en": "Union Pacific Corporation, through its subsidiary, Union Pacific Railroad Company, operates in the railroad business in the United States.",
+"summary_ko": null
+},
+"URI": {
+"sector": "Industrials",
+"industry": "Rental & Leasing Services",
+"summary_en": "United Rentals, Inc., through its subsidiaries, operates as an equipment rental company in the United States, Canada, Europe, Australia, and New Zealand.",
+"summary_ko": null
+},
+"USFD": {
+"sector": "Consumer Defensive",
+"industry": "Food Distribution",
+"summary_en": "US Foods Holding Corp., together with its subsidiaries, markets, sells, and distributes fresh, frozen, and dry food and non-food products to foodservice customers in the United States.",
+"summary_ko": null
+},
+"UTHR": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - Specialty & Generic",
+"summary_en": "United Therapeutics Corporation engages in the development and commercialization of products to address the unmet medical needs of patients with chronic and life-threatening diseases in the United States and internationally.",
+"summary_ko": null
+},
+"VEEV": {
+"sector": "Healthcare",
+"industry": "Health Information Services",
+"summary_en": "Veeva Systems Inc. provides cloud-based software for the life sciences industry in North America, Europe, the Asia Pacific, the Middle East, Africa, and Latin America.",
+"summary_ko": null
+},
+"VICI": {
+"sector": "Real Estate",
+"industry": "REIT - Diversified",
+"summary_en": "VICI Properties Inc. is a real estate investment trust that owns one of the largest portfolios of market-leading gaming, hospitality, wellness, entertainment and leisure destinations, including Caesars Palace Las Vegas, MGM Grand and the Venetian Resort Las Vegas.",
+"summary_ko": null
+},
+"VLO": {
+"sector": "Energy",
+"industry": "Oil & Gas Refining & Marketing",
+"summary_en": "Valero Energy Corporation manufactures, markets, and sells petroleum-based and low-carbon liquid transportation fuels and petrochemical products in the United States, Canada, the United Kingdom, Ireland, Latin America, Mexico, Peru, and internationally.",
+"summary_ko": null
+},
+"VMC": {
+"sector": "Basic Materials",
+"industry": "Building Materials",
+"summary_en": "Vulcan Materials Company produces and supplies construction aggregates in the United States.",
+"summary_ko": null
+},
+"VNOM": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "Viper Energy, Inc. owns, acquires, and exploits oil and natural gas properties in North America.",
+"summary_ko": null
+},
+"VRTX": {
+"sector": "Healthcare",
+"industry": "Biotechnology",
+"summary_en": "Vertex Pharmaceuticals Incorporated operates as a biotechnology company in the United States, Europe, and internationally.",
+"summary_ko": null
+},
+"VZ": {
+"sector": "Communication Services",
+"industry": "Telecom Services",
+"summary_en": "Verizon Communications Inc., through its subsidiaries, engages in the provision of communications, technology, information, and streaming products and services to consumers, businesses, and governmental entities worldwide.",
+"summary_ko": null
+},
+"WDC": {
+"sector": "Technology",
+"industry": "Computer Hardware",
+"summary_en": "Western Digital Corporation engages in the development, manufacture, and sale of data storage devices and solutions based on hard disk drive (HDD) technology in the United States, Asia, Europe, the Middle East, and Africa.",
+"summary_ko": null
+},
+"WM": {
+"sector": "Industrials",
+"industry": "Waste Management",
+"summary_en": "Waste Management, Inc., through its subsidiaries, provides environmental solutions to residential, commercial, industrial, and municipal customers in the United States, Canada, Western Europe, and internationally.",
+"summary_ko": null
+},
+"WMB": {
+"sector": "Energy",
+"industry": "Oil & Gas Midstream",
+"summary_en": "The Williams Companies, Inc., together with its subsidiaries, operates as an energy infrastructure company primarily in the United States.",
+"summary_ko": null
+},
+"WMS": {
+"sector": "Industrials",
+"industry": "Building Products & Equipment",
+"summary_en": "Advanced Drainage Systems, Inc. designs, manufactures, and markets thermoplastic corrugated pipes and related water management products in the United States, Canada, and internationally.",
+"summary_ko": null
+},
+"WPC": {
+"sector": "Real Estate",
+"industry": "REIT - Diversified",
+"summary_en": "W. P. Carey Inc. ranks among the largest net lease REITs with a well-diversified portfolio of high-quality, operationally critical commercial real estate.",
+"summary_ko": null
+},
+"WSM": {
+"sector": "Consumer Cyclical",
+"industry": "Specialty Retail",
+"summary_en": "Williams-Sonoma, Inc. operates as an omni-channel specialty retailer of various products for home the United States and internationally.",
+"summary_ko": null
+},
+"WST": {
+"sector": "Healthcare",
+"industry": "Medical Instruments & Supplies",
+"summary_en": "West Pharmaceutical Services, Inc. designs, manufactures, and sells containment and delivery systems for injectable drugs and healthcare products in the Americas, Europe, the Middle East, Africa, and the Asia Pacific.",
+"summary_ko": null
+},
+"WTW": {
+"sector": "Financial Services",
+"industry": "Insurance Brokers",
+"summary_en": "Willis Towers Watson Public Limited Company operates as an advisory, broking, and solutions company worldwide.",
+"summary_ko": null
+},
+"WY": {
+"sector": "Real Estate",
+"industry": "REIT - Specialty",
+"summary_en": "Weyerhaeuser Company is the world's largest private owners of timberlands and today owns or controls more than 10 million acres of timberlands in the U.S., as well as additional public timberlands managed under long-term licenses in Canada.",
+"summary_ko": null
+},
+"XYL": {
+"sector": "Industrials",
+"industry": "Specialty Industrial Machinery",
+"summary_en": "Xylem Inc., together with its subsidiaries, engages in the design, manufacture, and servicing of engineered products and solutions for utility, industrial, and residential and commercial building services settings worldwide.",
+"summary_ko": null
+},
+"YUM": {
+"sector": "Consumer Cyclical",
+"industry": "Restaurants",
+"summary_en": "Yum! Brands, Inc., together with its subsidiaries, develops, operates, and franchises traditional and non-traditional quick service restaurants in the United States, China, and internationally.",
+"summary_ko": null
+},
+"YUMC": {
+"sector": "Consumer Cyclical",
+"industry": "Restaurants",
+"summary_en": "Yum China Holdings, Inc. owns, operates, and franchises restaurants in the People's Republic of China.",
+"summary_ko": null
+},
+"ZBH": {
+"sector": "Healthcare",
+"industry": "Medical Devices",
+"summary_en": "Zimmer Biomet Holdings, Inc., together with its subsidiaries, operates as a medical technology company worldwide.",
+"summary_ko": null
+},
+"ZTS": {
+"sector": "Healthcare",
+"industry": "Drug Manufacturers - Specialty & Generic",
+"summary_en": "Zoetis Inc. engages in the discovery, development, manufacture, and commercialization of medicines, vaccines, diagnostic products and services, biodevices, genetic tests, and precision animal health solutions for the animal health industry in the United States and internationally.",
+"summary_ko": null
+}
+}
