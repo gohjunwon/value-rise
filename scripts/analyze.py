@@ -2,7 +2,7 @@
 
 원칙
 - 시점 기준: 매월 말, 그날까지 SEC에 공시된 재무만 사용 (미래 정보 금지)
-- 학습(2016-06~2020-12)에서 조건을 찾고, 검증(2021-01~)에서 실제 적중률을 따로 측정
+- 학습(신호 2016-06~2018-12, 2년 결과는 2020-12까지)에서 조건을 찾고, 검증(2021-01~)에서 실제 적중률을 따로 측정
 - 사이트에는 검증 기간의 실제 확률을 그대로 표시 (부풀리지 않음)
 - 목표: '2년 꾸준히 상승'(아래 steady 정의) 확률. 보조로 S&P500보다 더 오른 비율도 함께 계산
 - 표본 중복 제거: 같은 종목은 신호 사이 12개월 이상 간격일 때만 다시 셈(독립 표본) + 윌슨 90% 신뢰구간
@@ -17,7 +17,11 @@ import pandas as pd
 WORK, OUT = "work", "data"
 os.makedirs(OUT, exist_ok=True)
 TRAIN_END = pd.Timestamp("2020-12-01")
-TRAIN_MID = pd.Timestamp("2018-08-01")  # 학습 기간 앞·뒤 절반 경계
+H = 24  # 2년(개월)
+# 학습 신호는 2년 결과(라벨)가 TRAIN_END 안에서 끝나는 달까지만 사용(퍼지) →
+# 학습 라벨이 검증 기간(2021.1~) 주가를 쓰지 않도록 함. 2019~2020 신호는 학습·검증 어디에도 안 씀
+TRAIN_SIG_END = TRAIN_END - pd.DateOffset(months=H)  # 2018-12
+TRAIN_MID = pd.Timestamp("2017-09-01")  # 학습 신호 기간(2016.6~2018.12) 앞·뒤 절반 경계
 GAP = 12  # 같은 종목 신호를 다시 셀 최소 간격(개월)
 # 고치기 전(2026-11-28 이전) 사이트가 쓰던 검증 통과 규칙 — 같은 기준으로 다시 재서 새 규칙과 비교
 OLD_RULES = {
@@ -27,7 +31,6 @@ OLD_RULES = {
     "옛R11": [("roe", ">=", 0.32043291024478693)],
 }
 FEAT_START = pd.Timestamp("2016-06-01")
-H = 24  # 2년(개월)
 MIN_MCAP, MIN_PX = 3e8, 3.0
 
 FEATURES = {  # key: (한국어 이름, 단위, 좋은 방향 설명용)
@@ -421,7 +424,7 @@ def main():
     df.loc[df["pb"] > 200, "pb"] = np.nan
 
     lab = df[df["up2"].notna()]
-    train = lab[lab["month"] <= TRAIN_END].reset_index(drop=True)
+    train = lab[lab["month"] <= TRAIN_SIG_END].reset_index(drop=True)
     test = lab[lab["month"] > TRAIN_END].reset_index(drop=True)
     last_i = df["i"].max()
     now = df[df["i"] == last_i].reset_index(drop=True)
@@ -477,7 +480,8 @@ def main():
     base_test = stats(test)
     n_now = max(1, len(now))
     bs = base_test.get("steady", 0)
-    for r in rules:
+
+    def judge(r):  # 새 규칙·고치기 전 규칙 모두 같은 기준으로 판정
         t, tr = r["test"], r["train"]
         lift = t.get("steady", 0) - bs
         r["lift"] = lift
@@ -490,6 +494,10 @@ def main():
         r["passed"] = bool(t.get("n", 0) >= 100 and t.get("tickers", 0) >= 50 and lift >= 0.03
                            and t.get("steady_lo", 0) > bs and r["now_count"] <= 0.15 * n_now
                            and not r["overfit"])
+        return r
+
+    for r in rules:
+        judge(r)
     rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("steady_lo", 0))))
     for j, r in enumerate(rules):
         r["id"] = f"R{j + 1}"
@@ -503,8 +511,10 @@ def main():
         return m
     compare = []
     for nm, rr in OLD_RULES.items():
+        cr = judge({"test": stats(test[rule_mask(test, rr)]), "train": stats(train[rule_mask(train, rr)]),
+                    "now_count": int(rule_mask(now, rr).sum())})
         compare.append({"group": "고치기 전", "id": nm, "text": [fmt_cond(c) for c in rr],
-                        "test": stats(test[rule_mask(test, rr)]), "train": stats(train[rule_mask(train, rr)])})
+                        "test": cr["test"], "train": cr["train"], "overfit": cr["overfit"], "passed": cr["passed"]})
     new_pass = [[tuple(c) for c in r["conds"]] for r in rules if r["passed"]]
     shown = [r for r in rules if r["passed"]] or rules[:3]  # 통과 규칙이 없으면 새 후보 상위 3개를 비교용으로
     for r in shown:
@@ -522,13 +532,11 @@ def main():
         for nm, rr in OLD_RULES.items():
             rm_tr, rm_te, rm_now = rule_mask(train, rr), rule_mask(test, rr), rule_mask(now, rr)
             t = stats(test[rm_te])
-            rules.insert(0, {"id": nm, "goal": "고치기 전 규칙(새 규칙보다 나아서 유지)", "target": "steady",
-                             "conds": [list(c) for c in rr], "text": [fmt_cond(c) for c in rr],
-                             "train": stats(train[rm_tr]), "test": t,
-                             "years": by_year(allr, np.concatenate([rm_tr, rm_te])), "now_count": int(rm_now.sum()),
-                             "lift": t.get("steady", 0) - bs, "beat_lift": t.get("beat", 0) - base_test.get("beat", 0),
-                             "overfit": False, "legacy": True,
-                             "passed": bool(t.get("n", 0) >= 50 and t.get("steady", 0) - bs >= 0.01)})
+            rules.insert(0, judge({"id": nm, "goal": "고치기 전 규칙(새 규칙보다 나아서 유지)", "target": "steady",
+                                   "conds": [list(c) for c in rr], "text": [fmt_cond(c) for c in rr],
+                                   "train": stats(train[rm_tr]), "test": t,
+                                   "years": by_year(allr, np.concatenate([rm_tr, rm_te])),
+                                   "now_count": int(rm_now.sum()), "legacy": True}))
     rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("steady_lo", 0))))
     for r in rules:  # 고점 시기 분포
         r["peak"] = peak_dist(allr[rule_mask(allr, [tuple(c) for c in r["conds"]])])
@@ -584,6 +592,7 @@ def main():
     res = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
            "asof_month": now["month"].iloc[0].strftime("%Y-%m") if len(now) else None,
            "period": {"features_from": FEAT_START.strftime("%Y-%m"), "train_end": TRAIN_END.strftime("%Y-%m"),
+                      "train_sig_end": TRAIN_SIG_END.strftime("%Y-%m"), "test_from": "2021-01",
                       "last_label": lab["month"].max().strftime("%Y-%m")},
            "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now))},
            "base": {"all": stats(lab), "train": stats(train), "test": base_test},

@@ -89,9 +89,9 @@ ol li,ul li{margin:4px 0}
 <li><b>재무 데이터</b>: SEC EDGAR 공시(XBRL). 매월 말 기준, 그날까지 <b>실제로 공시된</b> 숫자만 사용해 미래 정보를 쓰지 않았습니다. 손익은 최근 4분기 합(TTM).</li>
 <li><b>주가</b>: Yahoo Finance 월봉, 배당·분할 수정주가.</li>
 <li><b>‘꾸준한 2년 상승’</b>: 2년 수익률 +50% 이상, 1년 차 +10% 이상, 2년 차에도 +5% 이상 추가 상승, 그 사이 시작가 대비 -15% 아래로 떨어진 적 없음. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
-<li><b>조건 찾기</b>: 목표는 ‘2년 꾸준한 상승’ 확률입니다. 학습 기간(2016.6~2020.12)을 분기 1회 표본으로 줄이고 <b>앞 절반(~2018.8)과 뒤 절반 모두에서</b> 좋았던 지표 1~3개 조합만 골랐습니다(한쪽에서만 우연히 맞은 조건 제거). 검증 기간(2021.1~)에서 따로 확률을 쟀습니다.</li>
+<li><b>조건 찾기</b>: 목표는 ‘2년 꾸준한 상승’ 확률입니다. 학습 기간(<span id="trp">2016.6~2018.12</span> 신호, 2년 결과는 2020.12까지)을 분기 1회 표본으로 줄이고 <b>앞 절반(~<span id="trm">2017.9</span>)과 뒤 절반 모두에서</b> 좋았던 지표 1~3개 조합만 골랐습니다(한쪽에서만 우연히 맞은 조건 제거). 검증 기간(2021.1~ 신호)에서 따로 확률을 쟀습니다. 학습 쪽 2년 결과가 검증 기간 주가와 겹치지 않도록 2019~2020년 신호는 학습·검증 어디에도 쓰지 않았습니다.</li>
 <li><b>독립 표본</b>: 같은 종목은 앞서 센 신호와 12개월 이상 떨어졌을 때만 다시 셉니다. 확률 옆 괄호는 윌슨 90% 신뢰구간입니다.</li>
-<li><b>검증 통과 기준</b>: 독립 표본 100개·50종목 이상, 검증 ‘꾸준상승’ 확률이 전체 평균보다 3%p 이상 높고 신뢰구간 하한도 평균보다 높으며, 지금 전체 종목의 15% 이하만 해당하고, 학습→검증 확률이 크게 떨어지지 않은(과최적화 의심이 아닌) 조건.</li>
+<li><b>검증 통과 기준</b>(새 규칙·고치기 전 규칙 모두 같은 기준): 독립 표본 100개·50종목 이상, 검증 ‘꾸준상승’ 확률이 전체 평균보다 3%p 이상 높고 신뢰구간 하한도 평균보다 높으며, 지금 전체 종목의 15% 이하만 해당하고, 학습→검증 확률이 크게 떨어지지 않은(과최적화 의심이 아닌) 조건.</li>
 <li><b>S&amp;P500 초과</b>: 같은 2년 동안 SPY보다 더 오른 비율도 함께 보여 줍니다.</li>
 <li><b>갱신</b>: 매주 일요일 한 번. 월봉·분기 재무로 10년을 다시 분석하는 데 몇 시간이 걸리고, 결과가 주 단위보다 빨리 바뀌지 않기 때문입니다(다른 사이트의 30분 갱신에서 이 사이트만 예외).</li>
 </ol>
@@ -119,6 +119,7 @@ function render(){
   ['통과 조건 중 최고 꾸준상승 (검증)',best&&best.passed?P(best.test.steady):'통과 없음'],['그 조건의 S&P500 초과',best&&best.passed?P(best.test.beat):'–'],
   ['상승 초입 사례',D.episodes.count.toLocaleString()+'건']];
  const sv=D.survivorship;if(sv&&sv.delisted_count!=null)document.getElementById('surv').innerHTML=`지금 상장된 ${sv.analyzed_tickers.toLocaleString()}개 회사만 분석했습니다. 분석 기간에 연매출 3억 달러 이상이었다가 공시가 끊긴(상장폐지·인수 추정) <b>${sv.delisted_count.toLocaleString()}개 회사</b>는 주가 자료가 없어 빠졌고, 그래서 확률이 실제보다 높게 나옵니다.`;
+ const fm=m=>m?m.replace('-0','.').replace('-','.'):'';if(D.period.train_sig_end){document.getElementById('trp').textContent=fm(D.period.features_from)+'~'+fm(D.period.train_sig_end);document.getElementById('trm').textContent=fm(D.method.train_mid)}
  document.getElementById('cards').innerHTML=c.map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
  // rules
  const rf=document.getElementById('rf');
@@ -138,12 +139,12 @@ function render(){
    <div><span class="sub">지금 해당</span><br><b>${r.now_count}종목</b></div>
    <div><span class="sub">2년 안 최고가 시점</span><br><b>${r.peak&&r.peak.med!=null?Math.round(r.peak.p25)+'~'+Math.round(r.peak.p75)+'개월':'–'}</b> <span class="sub">${r.peak&&r.peak.med!=null?'중앙 '+Math.round(r.peak.med)+'개월':''}</span></div>
   </div>
-  <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+D.period.train_end.slice(0,4)?'tr':''}" style="height:${Math.max(2,(v.steady??0)*200)}%"><i>${Math.round((v.steady??0)*100)}</i></div>`).join('')}</div>
+  <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+(D.period.train_sig_end||D.period.train_end).slice(0,4)?'tr':''}" style="height:${Math.max(2,(v.steady??0)*200)}%"><i>${Math.round((v.steady??0)*100)}</i></div>`).join('')}</div>
   <div class="blab">${yrs.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div>
   <div class="sub" style="margin-top:4px">시작 연도별 꾸준상승 비율(%) · 회색=학습 기간, 초록=검증 기간 · 검증 평균 ${P(D.base.test.steady)}</div></div>`}).join('')||'<p>조건 없음</p>';
  // compare
  if(D.compare){const cs=D.compare_sum;
-  document.getElementById('cmpsum').innerHTML=`<div class="cards">${[['고치기 전 규칙 합계 꾸준상승',CI(cs.old)],['새 규칙 합계 꾸준상승',cs.new&&cs.new.n?CI(cs.new):'통과 없음'],['기준선(전체 종목)',CI(cs.base)],['채택',cs.adopted=='new'?'새 규칙':'고치기 전 규칙 유지']].map(x=>`<div class="card"><span>${x[0]}</span><b style="font-size:17px">${x[1]}</b></div>`).join('')}</div>`;
+  document.getElementById('cmpsum').innerHTML=`<div class="cards">${[['고치기 전 규칙 합계 꾸준상승',CI(cs.old)],['새 규칙 합계 꾸준상승',cs.new&&cs.new.n?CI(cs.new):'통과 없음'],['기준선(전체 종목)',CI(cs.base)],['채택',!D.passed_rules?'통과 없음 (모두 기준 미달)':cs.adopted=='new'?'새 규칙':'고치기 전 규칙 유지']].map(x=>`<div class="card"><span>${x[0]}</span><b style="font-size:17px">${x[1]}</b></div>`).join('')}</div>`;
   let h='<tr><th class="l">구분</th><th class="l">조건</th><th>꾸준상승 (90% 범위)</th><th>S&P500 초과</th><th>2년 뒤 상승</th><th>2년 수익 중앙값</th><th>학습 꾸준상승</th><th>독립 표본</th><th>종목 수</th></tr>';
   [['기준선',{text:['전체 종목'],test:cs.base,train:{}}]].concat(D.compare.map(c=>[c.group+' '+c.id,c])).forEach(([g,c])=>{const t=c.test||{};
    h+=`<tr><td class="l">${g}${c.overfit?' ⚠':''}</td><td class="l">${(c.text||[]).join(' + ')}</td><td><b>${CI(t)}</b></td><td>${P(t.beat)}</td><td>${P(t.up2)}</td><td>${P(t.med_r24)}</td><td>${P(c.train&&c.train.steady)}</td><td>${t.n||0}</td><td>${t.tickers||0}</td></tr>`});
