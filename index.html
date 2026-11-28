@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>가치 상승 초입 레이더 · 미국주식 10년 분석</title>
+<title>가치 상승 초입 레이더 · 미국주식 상승 시작점 공통점</title>
 <style>
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1d2330;--sub:#6b7280;--line:#e5e3dc;--acc:#1f6f5c;--acc2:#e8f3ef;--warn:#9a5b12;--warnbg:#fdf4e6;--neg:#b4443a}
 @media (prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1c2028;--ink:#e8e9ec;--sub:#9aa1ad;--line:#2c313b;--acc:#5cc3a3;--acc2:#1d2e2a;--warn:#e6b46a;--warnbg:#2c2418;--neg:#ef8a80}}
@@ -40,197 +40,148 @@ ol li,ul li{margin:4px 0}
 <h1>가치 상승 초입 레이더</h1>
 <div class="sub" id="upd">불러오는 중…</div>
 
-<div class="warn"><b>먼저 읽어주세요.</b> 아래 확률은 조건을 찾을 때 쓰지 않은 <b>검증 기간</b>에서 실제로 <b>‘200일선 2년 상승’</b>(신호 뒤 24개월 중 22개월 이상 매달 말 200일 이동평균선이 전달보다 높고, 24개월 뒤 200일선이 신호 때보다 +20% 이상)이 나온 비율입니다. 같은 종목이 매달 반복해 세어지지 않도록 <b>12개월 간격의 독립 표본</b>만 셌고, 괄호 안은 90% 신뢰구간입니다. <span id="surv">지금 상장된 회사만 분석해(상장폐지·인수된 회사는 주가 자료가 없어 빠짐) 확률이 실제보다 높게 나옵니다.</span> 투자 판단의 참고 자료로만 써 주세요.</div>
+<div class="warn"><b>먼저 읽어주세요.</b> 이 사이트는 지난 10년간 <b>실제로 오른 종목(승자)</b>을 먼저 찾고, 그 <b>상승이 시작된 달</b>의 재무 특징 중 전체 종목보다 자주 나타난 것을 정리합니다. 확률은 과거 결과이며, 특징과 조합은 같은 자료에서 고른 것이라 실제보다 좋게 보일 수 있습니다(앞·뒤 기간을 따로 보여 주는 이유). <span id="surv">지금 상장된 회사만 분석해(상장폐지·인수된 회사는 주가 자료가 없어 빠짐) 확률이 실제보다 높게 나옵니다.</span> 투자 판단의 참고 자료로만 써 주세요.</div>
 
-<div class="rule" id="tdef" style="font-size:14px"></div>
-<div class="warn" id="refwarn" style="display:none"></div>
+<div class="rule" id="def" style="font-size:14px"></div>
+<div class="warn" id="weak" style="display:none"></div>
 <div class="cards" id="cards"></div>
 
 <div class="tabs" id="tabs">
-<button data-p="picks" class="on">지금 조건에 맞는 종목</button>
-<button data-p="common">상승 초입 공통점</button>
-<button data-p="rules">검증된 조건</button>
-<button data-p="mon">월별 확률</button>
-<button data-p="cmp">고치기 전 vs 후</button>
-<button data-p="ex">대표 상승 사례</button>
+<button data-p="picks" class="on">지금 후보</button>
+<button data-p="traits">상승 시작점 공통점</button>
+<button data-p="combos">조합별 확률</button>
+<button data-p="mon">월별 표</button>
+<button data-p="wins">과거 승자</button>
 <button data-p="how">분석 방법</button>
 </div>
 
 <section class="pane on" id="picks">
-<div id="refbox"></div>
-<p class="sub">검증을 통과한 조건에 지금 해당하는 종목입니다. 확률은 모두 그중 가장 잘 맞은 조건(근거 조건)에 과거 걸렸던 종목의 검증 기간 결과입니다. <b>예상 고점 시기</b>는 같은 조건 신호 뒤 2년 안에서 (주가) 최고가가 나온 시점의 분포(가운데 50% 범위)로 만든 <b>추정</b>이며, 2년 뒤 이후는 보지 않았습니다.</p>
-<div class="ctl"><input id="q" placeholder="티커·회사명 검색"><select id="rf"><option value="">모든 조건</option></select></div>
+<p class="sub">공통점 조합(확률 상위 3개)에 <b>지금</b> 해당하는 종목입니다. ‘승자 될 확률’은 같은 조합에 과거 해당했던 종목·월 중 그 뒤 6개월에 승자가 된 비율(독립 표본)이고, <b>예상 고점 시기</b>는 이 조합으로 시작한 과거 승자들이 신호 뒤 12개월 안에서 최고가를 찍은 시점의 가운데 50% 범위로 만든 <b>추정</b>입니다.</p>
+<div class="ctl"><select id="pc"></select><input id="q" placeholder="티커·회사명 검색"></div>
+<div id="pcinfo" class="sub" style="margin-bottom:8px"></div>
 <div class="tbl"><table id="pt"></table></div>
 </section>
 
-<section class="pane" id="common">
-<p class="sub">200일선이 2년간 꾸준히 오른(22/24개월·+20%) 종목이 <b>오르기 시작한 달</b>의 재무 상태를 전체 종목과 비교했습니다. 막대는 각 지표를 5구간(낮음→높음)으로 나눴을 때 ‘200일선 2년 상승’이 나온 비율입니다.</p>
-<div class="feat" id="cf"></div>
+<section class="pane" id="traits">
+<p class="sub">승자의 <b>상승 시작 달</b>에 각 지표가 <b>같은 달·같은 업종 안에서 상위 20% 또는 하위 20%</b>에 들었던 비율을, 전체 종목·월의 비율과 비교했습니다. <b>배수</b> = 승자 비율 ÷ 전체 비율(1.0이면 차이 없음). 앞 기간(<span class="pe"></span>)과 뒤 기간(<span class="pl"></span>) 모두 1.1배 이상이면 ‘두 기간 모두’로 표시했습니다. 재무는 시작 달 전에 공시된 숫자만 썼습니다.</p>
+<div class="tbl"><table id="tt"></table></div>
+<h2>업종</h2><p class="sub">승자 시작점 중 그 업종 비율 ÷ 전체 종목·월 중 그 업종 비율.</p>
+<div class="tbl"><table id="st"></table></div>
 </section>
 
-<section class="pane" id="rules">
-<p class="sub">학습 기간에서 찾은 조건을 검증 기간에 그대로 적용한 결과입니다. 학습보다 검증 확률이 크게 낮다면 과거에만 맞았던 조건일 가능성이 큽니다.</p>
-<h2>기간별 성과 (2년 보유 기준)</h2><div class="tbl"><table id="pd"></table></div>
-<p class="sub">전략 = 검증 통과 조건 중 하나라도 해당하는 종목을 산 경우. 수익률은 2년 보유 기준, 연환산은 중앙값 기준.</p>
-<h2>조건별 결과</h2><div id="rl"></div>
+<section class="pane" id="combos">
+<p class="sub">두 기간 모두 1.1배 이상이던 상위 특징(최대 6개)을 2~3개씩 묶어, 그 조합에 해당한 종목·월이 <b>그 뒤 6개월에 승자가 된 확률</b>을 기준선(전체 종목)과 비교했습니다. 같은 종목은 6개월 간격 독립 표본만 셌고, 괄호는 종목 단위로 묶어 계산한 90% 신뢰구간입니다. ‘두 기간 모두 높음’은 앞·뒤 기간 모두 신뢰구간 하한이 기준선보다 높은 조합입니다.</p>
+<div class="tbl"><table id="ct"></table></div>
 </section>
 
 <section class="pane" id="mon">
-<p class="sub">신호(조건 해당) 뒤 1~24개월 각 달에, 그때 주가가 신호 때보다 높았던 비율·S&amp;P500보다 더 올랐던 비율·수익률, 그리고 <b>그달 200일선이 올랐던 비율</b>과 <b>신호 뒤 그달까지 200일선이 한 번도 안 꺾인 비율</b>입니다(‘계속 상승’ 24개월째 값은 엄격한 참고 정의 24/24의 확률). 같은 종목은 12개월 간격 독립 표본만 셌고, 2년 결과까지 나온 신호만 써서 모든 달의 표본이 같습니다.</p>
-<div class="ctl"><select id="msel"></select><select id="mper"><option value="test">검증 기간 (2021.1~)</option><option value="train">학습 기간</option></select></div>
+<p class="sub">신호(조건 해당) 뒤 1~12개월 각 달: 주가가 신호 때보다 높았던 비율, S&amp;P500보다 더 올랐던 비율, 평균·중앙값 수익률, 그달 100일선이 오른 비율, 신호 뒤 그달까지 100일선이 한 번도 안 꺾인 비율입니다. 승자 판정은 1~6개월이고 <b>7~12개월은 참고</b>입니다. 같은 종목은 6개월 간격 독립 표본만 셌습니다.</p>
+<div class="ctl"><select id="msel"></select><select id="mper"><option value="all">전체 기간</option><option value="early">앞 기간</option><option value="late">뒤 기간</option></select></div>
 <div id="mnote" class="sub" style="margin-bottom:6px"></div>
 <div class="tbl"><table id="mt" style="font-size:13px"></table></div>
 </section>
 
-<section class="pane" id="cmp">
-<p class="sub">고치기 전 사이트가 쓰던 규칙과 새로 찾은 규칙을 <b>새 목표(200일선 2년 상승, 22/24·+20%)·같은 검증 기간·같은 독립 표본·같은 통과 기준</b>으로 다시 잰 결과입니다. 새 규칙이 더 나쁘면 채택하지 않고 고치기 전 규칙을 계속 씁니다.</p>
-<div id="cmpsum"></div>
-<div class="tbl"><table id="ct"></table></div>
-</section>
-
-<section class="pane" id="ex">
-<p class="sub">지난 10년간 200일선이 2년간 꾸준히 오른(22/24개월·+20%) 종목의 상승 시작 시점 재무 상태 (종목당 1회, 2년 수익률 순).</p>
-<div class="tbl"><table id="et"></table></div>
+<section class="pane" id="wins">
+<p class="sub">지난 10년간 승자 정의를 만족한 상승의 시작점입니다. 조건을 만족하는 달이 연달아 이어지면 한 번의 상승(첫 달만)으로 세고, 연속이 끊겼다가 다시 만족하면 간격과 상관없이 <b>재상승</b>(같은 종목 2번째 이후)으로 따로 셉니다.</p>
+<div id="wy"></div>
+<h2>최근 대형주(시총 100억 달러 이상) 사례</h2><div class="tbl"><table id="wl"></table></div>
+<h2>6개월 수익률 상위 사례</h2><div class="ctl"><input id="wq" placeholder="티커·회사명 검색"></div><div class="tbl"><table id="wt"></table></div>
 </section>
 
 <section class="pane" id="how">
 <div class="rule">
 <ol>
-<li><b>대상</b>: NYSE·나스닥 등 미국 거래소 상장 전 종목 중 시가총액 3억 달러, 주가 3달러 이상.</li>
-<li><b>재무 데이터</b>: SEC EDGAR 공시(XBRL). 매월 말 기준, 그날까지 <b>실제로 공시된</b> 숫자만 사용해 미래 정보를 쓰지 않았습니다. 손익은 최근 4분기 합(TTM).</li>
-<li><b>주가</b>: Yahoo Finance 월봉, 배당·분할 수정주가.</li>
-<li><b>‘200일선 2년 상승’(목표)</b>: 신호 뒤 24개월 중 <b>22개월 이상</b> 매달 말 200일 이동평균선이 전달 말보다 높았고, <b>24개월 뒤 200일선이 신호 때보다 +20% 이상</b>인 경우. <span id="mameth"></span> 신호 때의 200일선은 그날까지의 과거 주가만 씁니다. <b>참고(엄격) 정의</b>(판정에는 안 씀): 24개월 내내(24/24) 200일선 상승. 이 조건이 처음 시작된 달을 ‘상승 초입’으로 봤습니다.</li>
-<li><b>조건 찾기</b>: 목표는 ‘200일선 2년 상승’ 확률과 S&amp;P500 초과 비율을 함께 높이는 것입니다. 후보는 미리 정한 지표 21개(매출 성장·가속, 영업이익률 개선, FCF 마진, ROIC, ROE, 부채 감소, 주식수 감소, 낮은 발생액, 매출총이익/자산, 6·12개월 주가 흐름, 52주 고점 근처·먼 곳, EV/EBIT·PSR·PBR 저평가, 대형·소형, 200일선 위 위치·기울기)를 <b>같은 달·같은 업종 안 순위</b>(상위/하위 30%·20%)로만 썼고, 1개 전부·2개 조합 전부·3개 조합은 상위 2개 조합 15개에만 더해 봤습니다(<span id="ntest">약 1,400</span>개 검사). 학습 기간(<span id="trp">2016.6~2018.12</span> 신호, 2년 결과는 2020.12까지)을 분기 1회 표본으로 줄이고 <b>앞 절반(~<span id="trm">2017.9</span>)과 뒤 절반 모두에서</b> 200일선 상승 확률과 S&amp;P500 초과 비율이 평균보다 좋았던 조합 중 상위 10개만 검증에 넘겼습니다. 검증 기간(2021.1~ 신호)에서 따로 확률을 쟀습니다. 학습 쪽 2년 결과가 검증 기간 주가와 겹치지 않도록 2019~2020년 신호는 학습·검증 어디에도 쓰지 않았습니다.</li>
-<li><b>독립 표본</b>: 같은 종목은 앞서 센 신호와 12개월 이상 떨어졌을 때만 다시 셉니다. 확률 옆 괄호는 윌슨 90% 신뢰구간입니다.</li>
-<li><b>검증 통과 기준</b>(새 규칙·고치기 전 규칙 모두 같은 기준): 독립 표본 100개·50종목 이상, 검증 ‘200일선 상승’ 확률이 전체 평균보다 3%p 이상 높고 신뢰구간 하한도 평균보다 높으며, 지금 전체 종목의 15% 이하만 해당하고, 학습→검증 확률이 크게 떨어지지 않은(과최적화 의심이 아닌) 조건. 여기에 더해 <b>여러 조건을 동시에 시험한 만큼 신뢰구간을 넓혀(본페로니 보정)</b> 그 하한도 평균보다 높아야 하고, 검증 <b>S&amp;P500 초과 비율이 평균보다 3%p 이상</b> 높으면서 그 보정 하한도 평균보다 높아야 하며, 학습 기간 S&amp;P500 초과 비율도 평균보다 높아야 통과입니다. 통과 조건이 없으면 가장 나았던 후보 1개만 ‘참고용’으로 보여 줍니다.</li>
-<li><b>S&amp;P500 초과</b>: 같은 2년 동안 SPY보다 더 오른 비율도 함께 보여 줍니다.</li>
-<li><b>갱신</b>: 매주 일요일 한 번. 월봉·분기 재무로 10년을 다시 분석하는 데 몇 시간이 걸리고, 결과가 주 단위보다 빨리 바뀌지 않기 때문입니다(다른 사이트의 30분 갱신에서 이 사이트만 예외).</li>
+<li><b>대상</b>: NYSE·나스닥 등 미국 거래소 상장 전 종목 중 시가총액 3억 달러, 주가 3달러 이상(매월 말 기준).</li>
+<li><b>승자</b>: 시작 달 뒤 6개월 동안 ① 일봉으로 계산한 <b>100일 이동평균선이 월말 기준 6개월 모두(6/6) 전달보다 높고</b> ② <b>6개월 수익률(배당 포함)이 같은 기간 S&amp;P500(SPY)보다 높음</b>. 참고로 100일선이 6개월 중 5개월 이상 오른 경우(5/6)도 함께 보여 줍니다. <span id="mameth"></span> 신호 때의 100일선은 그날까지의 과거 주가만 씁니다.</li>
+<li><b>상승의 시작점</b>: 승자 조건을 만족하는 6개월 구간의 첫 달. 조건을 만족하는 시작 달이 연달아 이어지면 같은 상승으로 보고 첫 달만 셉니다. 연속이 끊긴 뒤 다시 만족하면 간격과 상관없이 새 상승(재상승)이며, 그때의 재무로 시작점 특징을 따로 봅니다.</li>
+<li><b>재무</b>: SEC EDGAR 공시(XBRL). 매월 말 기준 그날까지 <b>실제로 공시된</b> 숫자만 사용. 손익은 최근 4분기 합. 주가는 Yahoo Finance.</li>
+<li><b>공통점</b>: 지표마다 같은 달·같은 업종(SEC 업종 코드, 15종목 미만이면 같은 달 전체) 안 순위를 매겨 상위·하위 20%에 든 비율을 승자 시작점과 전체 종목·월에서 비교(배수). 앞 기간(시작 달 2016.6~2020.6)과 뒤 기간(2021.1~)을 따로 계산해, 두 기간의 6개월 구간이 겹치지 않게 2020.7~12 시작은 기간 비교에서 뺐습니다.</li>
+<li><b>조합 확률</b>: 두 기간 모두 1.1배 이상이던 상위 특징 최대 6개를 2~3개씩 묶어 ‘그 뒤 6개월에 승자가 될 확률’을 독립 표본(같은 종목 6개월 간격)으로 계산. 같은 종목의 표본끼리는 서로 닮을 수 있어 90% 신뢰구간은 <b>종목 단위로 묶은 분산</b>(클러스터)으로 넓혀 계산했습니다.</li>
+<li><b>예상 고점 시기</b>: 같은 조합으로 시작한 과거 승자들이 신호 뒤 12개월 안에서 최고가를 찍은 개월 수의 분포(25~75%). 12개월 이후는 보지 않았습니다.</li>
+<li><b>갱신</b>: 매주 일요일 한 번(분석에 시간이 걸리고 결과가 주 단위보다 빨리 바뀌지 않음).</li>
 </ol>
-<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 그사이 상장폐지·인수된 회사가 빠져 있습니다(생존 편향, 빠진 회사 수는 맨 위 안내 참고). 그래서 모든 확률이 실제보다 높게 나옵니다. 조건 정렬과 ‘최고’ 표시는 검증 결과를 보고 고른 것이라 그만큼 다시 낙관적입니다. 금융주(은행·보험)는 매출 정의가 달라 일부 지표가 부정확합니다. <span id="dfix"></span> 12개월 간격 독립 표본도 2년 결과가 일부 겹치므로 신뢰구간은 실제보다 약간 좁을 수 있습니다.</p>
+<p class="sub"><b>한계</b>: 지금 상장된 회사만 대상이라 상장폐지·인수된 회사가 빠져 있습니다(생존 편향). 특징·조합은 같은 10년 자료에서 골랐기 때문에 별도 검증이 아니며, 앞·뒤 기간 양쪽에서 비슷한지로만 확인했습니다. 금융주는 매출 정의가 달라 일부 지표가 부정확합니다. <span id="dfix"></span></p>
 </div>
 </section>
 </div>
 
 <script>
 const P=v=>v==null||isNaN(v)?'–':(v*100).toFixed(1)+'%';
+const X=v=>v==null||isNaN(v)?'–':v.toFixed(2)+'배';
 const N=v=>v==null||isNaN(v)?'–':v.toFixed(1);
 const B=v=>v==null?'–':v>=1e12?(v/1e12).toFixed(2)+'조$':v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
-const CI=x=>x&&x.n?`${P(x.steady)} <span class="sub">(${P(x.steady_lo)}~${P(x.steady_hi)})</span>`:'–';
+const HR=x=>x&&x.n?`${P(x.rate)} <span class="sub">(${P(x.lo)}~${P(x.hi)})</span>`:'–';
 const ADD=(m,k)=>{if(!m||k==null)return '–';const [y,mo]=m.split('-').map(Number);const d=new Date(y,mo-1+Math.round(k),1);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')};
-const PEAK=(pk)=>pk&&pk.med!=null?`${ADD(D.asof_month,pk.p25)}~${ADD(D.asof_month,pk.p75)} <span class="sub">(중앙 ${Math.round(pk.med)}개월·n${pk.n})</span>`:'–';
-const MS=m=>m?['6','12','24'].map(k=>m[k]?Math.round(m[k].up*100):'–').join(' · ')+'%'+` <span class="sub">(S&P초과 ${['6','12','24'].map(k=>m[k]?Math.round(m[k].beat*100):'–').join('·')}%)</span>`:'–';
-function drawMon(){
- const sel=document.getElementById('msel').value, per=document.getElementById('mper').value;
- const base=D.monthly_base&&D.monthly_base[per], r=sel=='__ref'?D.ref_rule:D.rules.find(x=>x.id==sel), rm=r&&r.monthly&&r.monthly[per];
- const t=document.getElementById('mt');
- if(!base||!base.months){t.innerHTML='<tr><td class="l">다음 주간 분석 뒤에 나옵니다.</td></tr>';return}
- const rows=rm&&rm.months?rm.months:null;
- document.getElementById('mnote').innerHTML=rows?`<b>${sel=='__ref'?'참고용 후보(검증 미통과) '+r.id:sel}</b> ${r.text.join(' + ')} · 독립 표본 ${rm.n}개 / 기준선(전체 종목) ${base.n.toLocaleString()}개`:`기준선(전체 종목) 독립 표본 ${base.n.toLocaleString()}개`;
- let h='<tr><th>개월</th>'+(rows?'<th>오를 확률</th><th>S&P 초과</th><th>평균</th><th>중앙값</th><th>200일선 그달 상승</th><th>200일선 계속 상승</th>':'')+'<th>기준선 오를</th><th>기준선 S&P초과</th><th>기준선 중앙값</th><th>기준선 200일선 계속 상승</th><th>SPY 중앙값</th></tr>';
- base.months.forEach((b,k)=>{const x=rows&&rows[k];const hl=[6,12,24].includes(b.m)?' style="background:var(--acc2)"':'';
-  h+=`<tr${hl}><td><b>${b.m}</b></td>`+(x?`<td><b>${P(x.up)}</b></td><td>${P(x.beat)}</td><td class="${x.mean<0?'neg':''}">${P(x.mean)}</td><td class="${x.med<0?'neg':''}">${P(x.med)}</td><td>${P(x.ma_up)}</td><td><b>${P(x.ma_all)}</b></td>`:'')+`<td>${P(b.up)}</td><td>${P(b.beat)}</td><td>${P(b.med)}</td><td>${P(b.ma_all)}</td><td>${P(b.spy_med)}</td></tr>`});
- t.innerHTML=h;
-}
-function drawRef(){
- const rr=D.ref_rule, w=document.getElementById('refwarn'), box=document.getElementById('refbox');
- if(D.passed_rules||!rr){w.style.display='none';box.innerHTML='';return}
- w.style.display='block';
- w.innerHTML=`<b>지금은 검증을 통과한 조건이 없습니다.</b> 아래는 가장 나았던 후보 1개를 <b>참고용</b>으로만 보여 줍니다(검증 결과를 보고 고른 것이라 실제보다 좋게 보일 수 있음). 매수 신호로 쓰지 마세요.`;
- const t=rr.test||{};
- box.innerHTML=`<div class="rule fail"><div><b>참고용 후보 ${rr.id}</b> <span class="no">검증 미통과</span></div>
- <div style="margin-top:6px">${rr.text.map(x=>`<span class="pill">${x}</span>`).join('')}</div>
- <div class="row"><div><span class="sub">검증 200일선 상승</span><br><b>${CI(t)}</b></div><div><span class="sub">기준선</span><br><b>${P(D.base.test.steady)}</b></div>
- <div><span class="sub">검증 S&P500 초과</span><br><b>${P(t.beat)}</b> <span class="sub">기준선 ${P(D.base.test.beat)}</span></div>
- <div><span class="sub">학습 200일선 상승</span><br><b>${P(rr.train&&rr.train.steady)}</b></div><div><span class="sub">독립 표본</span><br><b>${t.n||0}</b> <span class="sub">(${t.tickers||0}종목)</span></div>
- <div><span class="sub">예상 고점(추정)</span><br><b>${PEAK(rr.peak)}</b></div><div><span class="sub">지금 해당</span><br><b>${rr.now_count}종목</b></div></div>
- <div class="sub" style="margin-top:6px">못 넘은 기준: ${Object.entries(rr.checks||{}).filter(([k,v])=>!v).map(([k])=>({basic:'기본 기준(표본·평균+3%p·하한)',mt:'다중 검정 보정 하한',beat:'S&P500 초과 +3%p·보정 하한',train_beat:'학습 기간 S&P500 초과'})[k]).join(', ')||'–'}</div>
- ${D.ref_picks&&D.ref_picks.length?`<div class="sub" style="margin-top:8px">참고용 후보에 지금 해당하는 종목(시총 순 일부): ${D.ref_picks.slice(0,30).map(p=>`<a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a>`).join(' · ')}</div>`:''}</div>`;
-}
-const PE=ey=>ey==null||ey<=0?'적자':(1/ey).toFixed(1);
+const PEAK=pk=>pk&&pk.med!=null?`${ADD(D.asof_month,pk.p25)}~${ADD(D.asof_month,pk.p75)} <span class="sub">(중앙 ${Math.round(pk.med)}개월 뒤·6개월 안 ${P(pk.share_in6)}·n${pk.n})</span>`:'–';
+const fm=m=>m?m.replace('-','.'):'';
 let D;
-fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById('upd').textContent='데이터가 아직 없습니다. GitHub Actions에서 첫 분석을 실행해 주세요.'});
+fetch('data/results.json?'+Date.now()).then(r=>r.json()).then(d=>{D=d;render()}).catch(e=>{document.getElementById('upd').textContent='데이터가 아직 없습니다. GitHub Actions에서 분석을 실행해 주세요.'});
 
 function render(){
- const b=D.base, best=D.rules.length?D.rules[0]:null, td=D.target_def;
- if(td){const ap=td.ma_method!='daily200';
-  document.getElementById('tdef').innerHTML=`<b>목표 정의</b>: ${td.main} · <span class="${ap?'neg':''}">${ap?'<b>200일선 ≈ 10개월선 근사</b>(일봉 자료를 받지 못해 월봉 10개월 평균으로 대신 계산)':'200일선은 일봉으로 계산한 진짜 200일 이동평균'}</span><br><span class="sub">${td.ref} — 엄격 정의 기준선(검증): ${P(b.test.ref)}</span>`;
-  document.getElementById('mameth').textContent=ap?'이번 분석은 일봉 자료가 없어 200일선 ≈ 10개월선(월봉 10개월 평균)으로 근사했습니다.':'200일선은 일봉 수정주가의 200거래일 평균이며, 각 달 마지막 거래일 값을 씁니다.'}
- if(D.data_fix){const f=D.data_fix;document.getElementById('dfix').textContent=`주식수 자료 오류 정리: 직전 정상값 대비 5배 넘게 튄 주식수 ${f.shares_rejected}건(${f.shares_tickers}종목)은 버리고 직전 값을 썼고, Yahoo 현재 시가총액과 주식수가 2.5~60배 어긋난 ${f.rescaled_count||0}종목(ADR 비율·단위 오류)은 그 비율로 바로잡고, 60배 넘게 어긋난 ${f.excluded_count||0}종목은 자료를 믿을 수 없어 뺐으며, 시가총액이 매출·자본의 100배를 넘는 말이 안 되는 달 ${f.implausible_rows.toLocaleString()}건(${Object.keys(f.implausible_tickers).length}종목 이상)은 분석에서 뺐습니다.`}
- if(D.search){document.getElementById('ntest').textContent=D.search.tested.toLocaleString()+(D.search.sector_neutral?'':' (업종 정보가 없어 같은 달 전체 순위 사용)')}
- document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 분석 ${D.period.features_from}~${D.period.last_label} 시작 시점`;
- const c=[['분석 종목',D.universe.tickers.toLocaleString()+'개'],['종목·월 표본',D.universe.rows.toLocaleString()],
-  ['기준선: 검증 기간 전체 종목 200일선 2년 상승',P(b.test.steady)],['기준선: S&P500 초과 비율',P(b.test.beat)],
-  ['통과 조건 중 최고 200일선 상승 (검증)',best&&best.passed?P(best.test.steady):'통과 없음'],['그 조건의 S&P500 초과',best&&best.passed?P(best.test.beat):'–'],
-  ['상승 초입 사례',D.episodes.count.toLocaleString()+'건']];
- const sv=D.survivorship;if(sv&&sv.delisted_count!=null)document.getElementById('surv').innerHTML=`지금 상장된 ${sv.analyzed_tickers.toLocaleString()}개 회사만 분석했습니다. 분석 기간에 연매출 3억 달러 이상이었다가 공시가 끊긴(상장폐지·인수 추정) <b>${sv.delisted_count.toLocaleString()}개 회사</b>는 주가 자료가 없어 빠졌고, 그래서 확률이 실제보다 높게 나옵니다.`;
- const fm=m=>m?m.replace('-0','.').replace('-','.'):'';if(D.period.train_sig_end){document.getElementById('trp').textContent=fm(D.period.features_from)+'~'+fm(D.period.train_sig_end);document.getElementById('trm').textContent=fm(D.method.train_mid)}
+ const b=D.base, w=D.winners, df=D.def, c0=D.combos[0];
+ document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 시작 달 ${fm(D.period.from)}~${fm(D.period.last_label)}`;
+ const ap=df.ma_method!='daily100';
+ document.getElementById('def').innerHTML=`<b>승자 정의</b>: 시작 달 뒤 <b>6개월 동안 100일선이 매달(6/6) 올랐고</b>, <b>6개월 수익률이 S&P500보다 높음</b> · <span class="${ap?'neg':''}">${ap?'<b>100일선 ≈ 5개월선 근사</b>(일봉 자료를 받지 못해 월봉으로 대신 계산)':'100일선은 일봉으로 계산한 진짜 100일 이동평균'}</span><br><span class="sub">참고(5/6 이상 + S&P500 초과) 기준선: ${P(b.all.ref)} · 상승의 시작점 = 그 6개월 구간의 첫 달(같은 상승은 한 번만)</span>`;
+ document.getElementById('mameth').textContent=ap?'이번 분석은 일봉 자료가 없어 100일선 ≈ 5개월선(월봉 5개월 평균)으로 근사했습니다.':'100일선은 일봉 수정주가의 100거래일 평균이며, 각 달 마지막 거래일 값을 씁니다.';
+ document.querySelectorAll('.pe').forEach(e=>e.textContent=fm(D.period.from)+'~'+fm(D.period.early_end));
+ document.querySelectorAll('.pl').forEach(e=>e.textContent=fm(D.period.late_from)+'~');
+ if(D.traits_weak){const x=document.getElementById('weak');x.style.display='block';x.innerHTML='<b>두 기간 모두 뚜렷하게(1.1배 이상) 나타난 공통점이 2개 미만입니다.</b> 조합은 배수가 가장 큰 특징으로 만들었지만 힘이 약하니 참고만 하세요.'}
+ const c=[['승자(상승 시작점)',w.episodes.toLocaleString()+'건'],['승자 종목 수',w.tickers.toLocaleString()+'개'],['그중 재상승',(w.rerise||0).toLocaleString()+'건'],
+  ['기준선: 승자 될 확률(전체)',P(b.all.rate)],['기준선 앞 / 뒤 기간',P(b.early.rate)+' / '+P(b.late.rate)],
+  ['1위 조합 확률 앞 / 뒤',c0?P(c0.early.rate)+' / '+P(c0.late.rate):'–'],['지금 1위 조합 해당',c0?c0.now_count+'종목':'–'],
+  ['승자 고점 시기(중앙)',w.peak&&w.peak.med!=null?Math.round(w.peak.med)+'개월 뒤':'–']];
  document.getElementById('cards').innerHTML=c.map(x=>`<div class="card"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
- // rules
- const rf=document.getElementById('rf');
- D.rules.forEach(r=>rf.insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.id} · ${r.text.join(' + ')}</option>`));
- document.getElementById('rl').innerHTML=D.rules.map(r=>{
-  const yrs=Object.entries(r.years);const mx=1;
-  return `<div class="rule ${r.passed?'':'fail'}"><div><b>${r.id}</b> ${r.passed?'<span class="ok">검증 통과</span>':'<span class="no">검증 미통과</span>'} ${r.overfit?'<span class="no" style="background:var(--warnbg);color:var(--warn)">과최적화 의심</span>':''} <span class="sub">${r.goal} · 200일선 상승 평균 대비 ${r.lift>=0?'+':''}${(r.lift*100).toFixed(1)}%p</span></div>
-  <div style="margin-top:6px">${r.text.map(t=>`<span class="pill">${t}</span>`).join('')}</div>
-  <div class="row">
-   <div><span class="sub">검증 200일선 상승 (90% 범위)</span><br><span class="big">${P(r.test.steady)}</span> <span class="sub">${P(r.test.steady_lo)}~${P(r.test.steady_hi)}</span></div>
-   <div><span class="sub">학습 200일선 상승</span><br><b>${P(r.train.steady)}</b></div>
-   <div><span class="sub">참고: 엄격 24/24</span><br><b>${P(r.test.ref)}</b> <span class="sub">기준 ${P(D.base.test.ref)}</span></div>
-   <div><span class="sub">검증 2년 뒤 상승</span><br><b>${P(r.test.up2)}</b></div>
-   <div><span class="sub">검증 S&P500 초과</span><br><b>${P(r.test.beat)}</b></div>
-   <div><span class="sub">검증 2년 수익 중앙값</span><br><b>${P(r.test.med_r24)}</b></div>
-   <div><span class="sub">하위 10% 수익</span><br><b class="${r.test.p10_r24<0?'neg':''}">${P(r.test.p10_r24)}</b></div>
-   <div><span class="sub">검증 독립 표본</span><br><b>${(r.test.n||0).toLocaleString()}</b> <span class="sub">(${r.test.tickers||0}종목, 중복 포함 ${(r.test.raw_n||0).toLocaleString()})</span></div>
-   <div><span class="sub">지금 해당</span><br><b>${r.now_count}종목</b></div>
-   <div><span class="sub">2년 안 최고가 시점</span><br><b>${r.peak&&r.peak.med!=null?Math.round(r.peak.p25)+'~'+Math.round(r.peak.p75)+'개월':'–'}</b> <span class="sub">${r.peak&&r.peak.med!=null?'중앙 '+Math.round(r.peak.med)+'개월':''}</span></div>
-  </div>
-  <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+(D.period.train_sig_end||D.period.train_end).slice(0,4)?'tr':''}" style="height:${Math.max(2,(v.steady??0)*200)}%"><i>${Math.round((v.steady??0)*100)}</i></div>`).join('')}</div>
-  <div class="blab">${yrs.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div>
-  <div class="sub" style="margin-top:4px">시작 연도별 200일선 상승 비율(%) · 회색=학습 기간, 초록=검증 기간 · 검증 평균 ${P(D.base.test.steady)}</div></div>`}).join('')||'<p>조건 없음</p>';
- // compare
- if(D.compare){const cs=D.compare_sum;
-  document.getElementById('cmpsum').innerHTML=`<div class="cards">${[['고치기 전 규칙 합계 200일선 상승',CI(cs.old)],['새 규칙 합계 200일선 상승',cs.new&&cs.new.n?CI(cs.new):'통과 없음'],['기준선(전체 종목)',CI(cs.base)],['채택',!D.passed_rules?'통과 없음 (모두 기준 미달)':cs.adopted=='new'?'새 규칙':'고치기 전 규칙 유지']].map(x=>`<div class="card"><span>${x[0]}</span><b style="font-size:17px">${x[1]}</b></div>`).join('')}</div>`;
-  let h='<tr><th class="l">구분</th><th class="l">조건</th><th>200일선 상승 (90% 범위)</th><th>S&P500 초과</th><th>2년 뒤 상승</th><th>2년 수익 중앙값</th><th>학습 200일선 상승</th><th>독립 표본</th><th>종목 수</th></tr>';
-  [['기준선',{text:['전체 종목'],test:cs.base,train:{}}]].concat(D.compare.map(c=>[c.group+' '+c.id,c])).forEach(([g,c])=>{const t=c.test||{};
-   h+=`<tr><td class="l">${g}${c.overfit?' ⚠':''}${c.passed===true?' <span class="ok">통과</span>':c.passed===false?' <span class="no">미통과</span>':''}</td><td class="l">${(c.text||[]).join(' + ')}</td><td><b>${CI(t)}</b></td><td>${P(t.beat)}</td><td>${P(t.up2)}</td><td>${P(t.med_r24)}</td><td>${P(c.train&&c.train.steady)}</td><td>${t.n||0}</td><td>${t.tickers||0}</td></tr>`});
-  document.getElementById('ct').innerHTML=h;}
- // periods
- if(D.periods){let h='<tr><th class="l">기간</th><th class="l">대상</th><th>200일선 상승</th><th>상승확률</th><th>2년 수익 평균</th><th>2년 수익 중앙값</th><th>연환산</th><th>S&P500 초과</th><th>같은 기간 S&P500</th></tr>';
-  D.periods.forEach(p=>{[['시장 전체',p.market],['전략',p.strategy]].concat(p.rules.map(r=>[r.id,r])).forEach(([nm,x],j)=>{if(!x||!x.n)return;
-   h+=`<tr><td class="l">${j==0?p.name:''}</td><td class="l">${nm}</td><td><b>${P(x.steady)}</b></td><td>${P(x.up2)}</td><td>${P(x.mean_r24)}</td><td>${P(x.med_r24)}</td><td>${P(x.med_ann)}</td><td>${P(x.beat)}</td><td>${P(x.spy_r24)}</td></tr>`})});
-  document.getElementById('pd').innerHTML=h;}
- // common
- document.getElementById('cf').innerHTML=D.common.map(f=>{
-  if(f.bool) return `<div class="card"><b style="font-size:15px">${f.name}</b>
-   <div class="sub">상승 초입 종목 중 ${P(f.share_start)} (전체 ${P(f.share_all)})</div>
-   <div class="sub">해당 시 200일선 상승 ${P(f.steady_if)} · 아닐 때 ${P(f.steady_ifnot)}</div></div>`;
-  const fv=v=>f.key=='lmcap'?B(Math.pow(10,v)):f.pct?P(v):N(v);const mx=Math.max(...f.buckets.map(k=>k.steady));
-  return `<div class="card"><b style="font-size:15px">${f.name}</b>
-  <div class="sub">상승 초입 중앙값 <b style="display:inline;font-size:14px;color:var(--acc)">${fv(f.med_start)}</b> · 전체 ${fv(f.med_all)} · 초입 종목의 ${P(f.share_above_med)}가 전체 중앙값보다 높음</div>
-  <div class="bars">${f.buckets.map(k=>`<div style="height:${k.steady/mx*100}%"><i>${(k.steady*100).toFixed(0)}</i></div>`).join('')}</div>
-  <div class="blab">${f.buckets.map(k=>`<span>${k.lo==null?'~'+fv(k.hi):k.hi==null?fv(k.lo)+'~':fv(k.lo)}</span>`).join('')}</div></div>`}).join('');
- // examples
- document.getElementById('et').innerHTML=`<tr><th>티커</th><th class="l">회사</th><th>시작</th><th>2년 수익</th><th>매출성장</th><th>영업이익률</th><th>ROE</th><th>PER</th><th>PSR</th><th>직전12개월</th></tr>`+
-  D.examples.map(e=>`<tr><td><a href="https://finance.yahoo.com/quote/${e.tk}" target="_blank">${e.tk}</a></td><td class="l">${e.name}</td><td>${e.start}</td><td>${P(e.r24)}</td><td>${P(e.f.rev_g)}</td><td>${P(e.f.op_m)}</td><td>${P(e.f.roe)}</td><td>${PE(e.f.ey)}</td><td>${N(e.f.ps)}</td><td>${P(e.f.mom12)}</td></tr>`).join('');
+ const sv=D.survivorship;if(sv&&sv.delisted_count!=null)document.getElementById('surv').innerHTML=`지금 상장된 ${sv.analyzed_tickers.toLocaleString()}개 회사만 분석했습니다. 분석 기간에 연매출 3억 달러 이상이었다가 공시가 끊긴(상장폐지·인수 추정) <b>${sv.delisted_count.toLocaleString()}개 회사</b>는 주가 자료가 없어 빠졌고, 그래서 확률이 실제보다 높게 나옵니다.`;
+ if(D.data_fix){const f=D.data_fix;document.getElementById('dfix').textContent=`주식수 자료 정리: 직전 정상값 대비 5배 넘게 튄 주식수 ${f.shares_rejected}건(${f.shares_tickers}종목)은 버리고 직전 값을 썼고, Yahoo 현재 시가총액과 주식수가 2.5~60배 어긋난 ${f.rescaled_count}종목(ADR 비율·단위 오류)은 그 비율로 바로잡고, 60배 넘게 어긋난 ${f.excluded_count}종목은 뺐으며, 시가총액이 매출·자본의 100배를 넘는 ${f.implausible_rows.toLocaleString()}개 달은 제외했습니다.`}
+ // traits
+ const fv=(t,v)=>t.key=='lmcap'?B(Math.pow(10,v)):t.pct?P(v):N(v);
+ const L=v=>`<span class="${v>=1.1?'':v<1?'neg':'sub'}">${X(v)}</span>`;
+ document.getElementById('tt').innerHTML='<tr><th class="l">특징 (시작 달 기준)</th><th>승자 중 비율</th><th>전체 중 비율</th><th>배수(전체)</th><th>앞 기간 배수</th><th>뒤 기간 배수</th><th>두 기간 모두</th><th>분석 기간 첫 상승 배수</th><th>재상승 배수</th><th>승자 중앙값</th><th>전체 중앙값</th></tr>'+
+  D.traits.map(t=>`<tr><td class="l">${t.text}</td><td>${P(t.all.win_share)}</td><td>${P(t.all.base_share)}</td><td><b>${X(t.all.lift)}</b></td><td>${L(t.early.lift)}</td><td>${L(t.late.lift)}</td><td>${t.consistent?'<span class="ok">예</span>':'<span class="no">아니오</span>'}</td><td>${L(t.first&&t.first.lift)}</td><td>${L(t.rerise&&t.rerise.lift)}</td><td>${fv(t,t.med_win)}</td><td>${fv(t,t.med_all)}</td></tr>`).join('');
+ document.getElementById('st').innerHTML='<tr><th class="l">업종</th><th>승자 중 비율</th><th>전체 중 비율</th><th>배수(전체)</th><th>앞 기간</th><th>뒤 기간</th></tr>'+
+  D.sectors.map(s=>`<tr><td class="l">${s.sec}</td><td>${P(s.all.win_share)}</td><td>${P(s.all.base_share)}</td><td><b>${X(s.all.lift)}</b></td><td>${L(s.early.lift)}</td><td>${L(s.late.lift)}</td></tr>`).join('');
+ // combos
+ document.getElementById('ct').innerHTML=`<tr><th class="l">조합</th><th class="l">특징</th><th>앞 기간 확률 (90%)</th><th>앞 기준선</th><th>뒤 기간 확률 (90%)</th><th>뒤 기준선</th><th>배수 앞/뒤</th><th>독립 표본 앞/뒤</th><th>지금 해당</th><th>판정</th></tr>`+
+  D.combos.map(c=>`<tr><td class="l"><b>${c.id}</b></td><td class="l">${c.text.join(' + ')}</td><td>${HR(c.early)}</td><td>${P(b.early.rate)}</td><td>${HR(c.late)}</td><td>${P(b.late.rate)}</td><td>${X(c.lift_early)} / ${X(c.lift_late)}</td><td>${c.early.n||0} / ${c.late.n||0}</td><td>${c.now_count}</td><td>${c.both_above?'<span class="ok">두 기간 모두 높음</span>':'<span class="no">불확실</span>'}</td></tr>`).join('')||'<tr><td class="l">조합 없음</td></tr>';
+ // picks
+ const pc=document.getElementById('pc');pc.innerHTML='';
+ D.combos.slice(0,3).forEach(c=>pc.insertAdjacentHTML('beforeend',`<option value="${c.id}">${c.id} · ${c.text.join(' + ')} (${c.now_count}종목)</option>`));
+ pc.onchange=drawPicks;document.getElementById('q').oninput=drawPicks;drawPicks();
+ // monthly
  const ms=document.getElementById('msel');ms.innerHTML='';
- D.rules.filter(r=>r.passed&&r.monthly).forEach(r=>ms.insertAdjacentHTML('beforeend',`<option value="${r.id}">${r.id} · ${r.text.join(' + ')}</option>`));
- if(!D.passed_rules&&D.ref_rule&&D.ref_rule.monthly)ms.insertAdjacentHTML('beforeend',`<option value="__ref">참고용(미통과) ${D.ref_rule.id} · ${D.ref_rule.text.join(' + ')}</option>`);
+ D.combos.slice(0,3).filter(c=>c.monthly).forEach(c=>ms.insertAdjacentHTML('beforeend',`<option value="${c.id}">${c.id} · ${c.text.join(' + ')}</option>`));
  ms.insertAdjacentHTML('beforeend','<option value="">기준선(전체 종목)만</option>');
  ms.onchange=drawMon;document.getElementById('mper').onchange=drawMon;drawMon();
- drawRef();drawPicks();
+ // winners
+ const ys=Object.entries(w.by_year);const mx=Math.max(...ys.map(x=>x[1]));
+ document.getElementById('wy').innerHTML=`<div class="card"><b style="font-size:15px">연도별 상승 시작점 수 (총 ${w.episodes.toLocaleString()}건, ${w.tickers.toLocaleString()}종목 · 6개월 수익률 중앙값 ${P(w.med_r6)} vs S&P500 ${P(w.med_spy6)})</b><div class="bars">${ys.map(([y,v])=>`<div style="height:${v/mx*100}%"><i>${v}</i></div>`).join('')}</div><div class="blab">${ys.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div><div class="sub" style="margin-top:6px">분석 기간 첫 상승 ${(w.first||0).toLocaleString()}건 · 재상승(같은 종목 2번째 이후) <b>${(w.rerise||0).toLocaleString()}건</b>(${(w.rerise_tickers||0).toLocaleString()}종목, 한 종목 최대 ${w.max_ep||0}번)</div><div class="sub" style="margin-top:6px">승자 고점 시기(신호 뒤 12개월 안 최고가): ${w.peak&&w.peak.med!=null?`${Math.round(w.peak.p25)}~${Math.round(w.peak.p75)}개월 뒤(중앙 ${Math.round(w.peak.med)}개월), 6개월 안에 고점 ${P(w.peak.share_in6)}`:'–'}</div></div>`;
+ const wrow=e=>`<tr><td><a href="https://finance.yahoo.com/quote/${e.tk}" target="_blank">${e.tk}</a></td><td class="l">${(e.name||'').slice(0,28)}</td><td class="l">${e.sec||''}</td><td>${fm(e.start)}</td><td><b>${P(e.r6)}</b></td><td>${P(e.spy6)}</td></tr>`;
+ const wh='<tr><th>티커</th><th class="l">회사</th><th class="l">업종</th><th>시작 달</th><th>6개월 수익률</th><th>같은 기간 S&P500</th></tr>';
+ document.getElementById('wl').innerHTML=wh+w.recent_large.map(wrow).join('');
+ const dw=()=>{const q=document.getElementById('wq').value.trim().toLowerCase();document.getElementById('wt').innerHTML=wh+w.examples.filter(e=>!q||e.tk.toLowerCase().includes(q)||(e.name||'').toLowerCase().includes(q)).map(wrow).join('')};
+ document.getElementById('wq').oninput=dw;dw();
 }
-let sortK='st',sortD=-1;
 function drawPicks(){
- const q=document.getElementById('q').value.trim().toLowerCase(),rf=document.getElementById('rf').value;
- let rows=D.picks.filter(p=>(!q||p.tk.toLowerCase().includes(q)||p.name.toLowerCase().includes(q))&&(!rf||p.rules.includes(rf)));
- const key={n:p=>p.rules.length*10+p.best_up2,up:p=>p.best_up2,st:p=>p.best_steady,rev:p=>p.f.rev_g??-9,op:p=>p.f.op_m??-9,pe:p=>p.f.ey>0?1/p.f.ey:1e9,mc:p=>p.f.mcap??0,tk:p=>p.tk}[sortK];
- rows.sort((a,b)=>{const x=key(a),y=key(b);return (x>y?1:x<y?-1:0)*sortD});
- const h=(k,t)=>`<th data-k="${k}">${t}${sortK==k?(sortD<0?' ▼':' ▲'):''}</th>`;
- document.getElementById('pt').innerHTML=`<tr>${h('tk','티커')}<th class="l">회사</th>${h('n','맞은 조건')}<th>근거 조건</th>${h('st','200일선 상승 확률')}<th>S&P500 초과</th>${h('up','2년 뒤 상승')}<th>예상 고점 시기(추정)</th><th>6·12·24개월 오를 확률</th>${h('rev','매출성장')}${h('op','영업이익률')}${h('pe','PER')}<th>FCF수익률</th><th>부채비율</th><th>12개월</th>${h('mc','시총')}</tr>`+
- (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td>${p.rules.length}개</td><td>${p.best_rule||''}</td><td><b>${P(p.best_steady)}</b></td><td>${P(p.best_beat)}</td><td>${P(p.best_up2)}</td><td>${PEAK(p.peak)}</td><td>${MS(p.mon)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${PE(p.f.ey)}</td><td>${P(p.f.fcf_y)}</td><td>${N(p.f.de)}</td><td>${P(p.f.mom12)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="16" class="l">해당 종목이 없습니다.</td></tr>');
- document.querySelectorAll('#pt th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;drawPicks()});
+ const id=document.getElementById('pc').value,q=document.getElementById('q').value.trim().toLowerCase(),c=D.combos.find(x=>x.id==id);
+ const t=document.getElementById('pt');
+ if(!c){t.innerHTML='<tr><td class="l">조합이 없습니다.</td></tr>';return}
+ document.getElementById('pcinfo').innerHTML=`<b>${c.id}</b> ${c.text.join(' + ')} · 승자 될 확률 앞 기간 ${HR(c.early)} / 뒤 기간 ${HR(c.late)} (기준선 ${P(D.base.early.rate)} / ${P(D.base.late.rate)}) · 예상 고점(추정) ${PEAK(c.peak_win)} ${c.both_above?'':'<span class="no">두 기간 모두 뚜렷하진 않음</span>'}`;
+ const rows=D.picks.filter(p=>p.combo==id&&(!q||p.tk.toLowerCase().includes(q)||p.name.toLowerCase().includes(q)));
+ t.innerHTML='<tr><th>티커</th><th class="l">회사</th><th class="l">업종</th><th>승자 될 확률(뒤 기간)</th><th>예상 고점 시기(추정)</th><th>매출성장</th><th>영업이익률</th><th>ROE</th><th>6개월</th><th>12개월</th><th>52주 고점 대비</th><th>PSR</th><th>시총</th></tr>'+
+  (rows.map(p=>`<tr><td><a href="https://finance.yahoo.com/quote/${p.tk}" target="_blank">${p.tk}</a></td><td class="l">${p.name.slice(0,28)}</td><td class="l">${p.sec}</td><td><b>${P(c.late.rate)}</b></td><td>${PEAK(c.peak_win)}</td><td>${P(p.f.rev_g)}</td><td>${P(p.f.op_m)}</td><td>${P(p.f.roe)}</td><td>${P(p.f.mom6)}</td><td>${P(p.f.mom12)}</td><td>${P(p.f.hi52)}</td><td>${N(p.f.ps)}</td><td>${B(p.f.mcap)}</td></tr>`).join('')||'<tr><td colspan="13" class="l">해당 종목이 없습니다.</td></tr>');
 }
-document.getElementById('q').oninput=drawPicks;document.getElementById('rf').onchange=drawPicks;
+function drawMon(){
+ const sel=document.getElementById('msel').value,per=document.getElementById('mper').value;
+ const base=D.monthly_base&&D.monthly_base[per],c=D.combos.find(x=>x.id==sel),rm=c&&c.monthly&&c.monthly[per];
+ const t=document.getElementById('mt');
+ if(!base||!base.months){t.innerHTML='<tr><td class="l">다음 분석 뒤에 나옵니다.</td></tr>';return}
+ const rows=rm&&rm.months?rm.months:null;
+ document.getElementById('mnote').innerHTML=rows?`<b>${sel}</b> ${c.text.join(' + ')} · 독립 표본 ${rm.n.toLocaleString()}개 / 기준선 ${base.n.toLocaleString()}개`:`기준선(전체 종목) 독립 표본 ${base.n.toLocaleString()}개`+(c&&!rows?' · 이 조합은 이 기간 표본이 부족합니다':'');
+ let h='<tr><th>개월</th>'+(rows?'<th>100일선 그달 상승</th><th>100일선 계속 상승</th><th>오를 확률</th><th>S&P 초과</th><th>평균</th><th>중앙값</th>':'')+'<th>기준선 100일선 계속 상승</th><th>기준선 S&P 초과</th><th>기준선 중앙값</th><th>SPY 중앙값</th></tr>';
+ base.months.forEach((b,k)=>{const x=rows&&rows[k];const ref=b.m>6;const st=ref?' style="opacity:.7"':b.m==6?' style="background:var(--acc2)"':'';
+  h+=`<tr${st}><td><b>${b.m}</b>${ref?' <span class="sub">참고</span>':''}</td>`+(rows?(x?`<td>${P(x.ma_up)}</td><td><b>${P(x.ma_all)}</b></td><td>${P(x.up)}</td><td><b>${P(x.beat)}</b></td><td class="${x.mean<0?'neg':''}">${P(x.mean)}</td><td class="${x.med<0?'neg':''}">${P(x.med)}</td>`:'<td colspan="6">–</td>'):'')+`<td>${P(b.ma_all)}</td><td>${P(b.beat)}</td><td>${P(b.med)}</td><td>${P(b.spy_med)}</td></tr>`});
+ t.innerHTML=h;
+}
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button,.pane').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.p).classList.add('on')});
 </script>
 </body>
