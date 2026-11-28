@@ -137,7 +137,8 @@ def g(a, b):
     return a[2] / b[2] - 1
 
 
-FIX = {"shares_rejected": 0, "shares_tickers": [], "implausible_rows": 0, "implausible_tickers": {}}
+FIX = {"shares_rejected": 0, "shares_tickers": [], "implausible_rows": 0, "implausible_tickers": {}, "rescaled": {}}
+YSH = {}  # Yahoo 현재 주식수(교차 점검용)
 
 
 def clean_shares(pts, split_after):
@@ -201,6 +202,15 @@ def build_rows(comps, adj, close, splits, spy, ma):
         if nbad:
             FIX["shares_rejected"] += nbad
             FIX["shares_tickers"].append(tk)
+        # Yahoo 현재 주식수와 비교: SEC 최근 주식수(분할 보정)가 1.8배 넘게 많거나 0.55배 미만이면
+        # ADR 비율(예: 1 ADS = 4주)·단위 오류로 보고 전체 주식수를 그 비율로 나눔
+        ys = YSH.get(tk)
+        if ys and sh_pts:
+            e_, f_, v_ = max(sh_pts, key=lambda q: q[0])
+            ratio = v_ * split_after(pd.Timestamp(e_)) / ys
+            if ratio > 1.8 or ratio < 0.55:
+                sh_pts = [(e, f, v / ratio) for e, f, v in sh_pts]
+                FIX["rescaled"][tk] = float(f"{ratio:.3g}")
         S["shares"] = Series(sh_pts)
 
         for i in range(n):
@@ -578,6 +588,7 @@ def survivorship(df):
     if os.path.exists(p):
         with open(p) as f:
             meta = json.load(f)
+    meta.pop("yahoo_shares", None)
     meta["analyzed_tickers"] = int(df["tk"].nunique())
     meta["note"] = ("Yahoo Finance는 상장폐지 종목의 주가를 주지 않아, SEC에는 재무가 남아 있어도 분석에 넣을 수 없습니다. "
                     "그래서 모든 확률이 실제보다 높게 나옵니다.")
@@ -610,6 +621,11 @@ def main():
         with open(sp_) as f:
             sic = json.load(f)
     print("SIC", len(sic))
+    mp_ = os.path.join(WORK, "universe_meta.json")
+    if os.path.exists(mp_):
+        with open(mp_) as f:
+            YSH.update(json.load(f).get("yahoo_shares", {}))
+    print("Yahoo shares", len(YSH))
     df = build_rows(comps, adj, close, splits, spy, ma)
     print("rows", len(df), "tickers", df["tk"].nunique())
     for tk in ("AAPL", "NVDA", "MSFT", "TSLA"):
@@ -859,6 +875,8 @@ def main():
                           "ref": "참고(엄격): 24개월 내내(24/24) 200일선 상승"},
            "data_fix": {"shares_rejected": FIX["shares_rejected"], "shares_tickers": len(FIX["shares_tickers"]),
                         "shares_examples": FIX["shares_tickers"][:40], "implausible_rows": FIX["implausible_rows"],
+                        "yahoo_checked": len(YSH), "rescaled_count": len(FIX["rescaled"]),
+                        "rescaled": dict(sorted(FIX["rescaled"].items(), key=lambda z: -abs(math.log(max(z[1], 1e-12))))[:60]),
                         "implausible_tickers": dict(sorted(FIX["implausible_tickers"].items(), key=lambda z: -z[1])[:40]),
                         "top_mcap_now": [[r_["tk"], float(r_["mcap"]), float(r_["ps"]) if pd.notna(r_.get("ps")) else None]
                                          for _, r_ in now.sort_values("mcap", ascending=False).head(25).iterrows()]},

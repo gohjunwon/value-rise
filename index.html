@@ -155,7 +155,7 @@ function render(){
  if(td){const ap=td.ma_method!='daily200';
   document.getElementById('tdef').innerHTML=`<b>목표 정의</b>: ${td.main} · <span class="${ap?'neg':''}">${ap?'<b>200일선 ≈ 10개월선 근사</b>(일봉 자료를 받지 못해 월봉 10개월 평균으로 대신 계산)':'200일선은 일봉으로 계산한 진짜 200일 이동평균'}</span><br><span class="sub">${td.ref} — 엄격 정의 기준선(검증): ${P(b.test.ref)}</span>`;
   document.getElementById('mameth').textContent=ap?'이번 분석은 일봉 자료가 없어 200일선 ≈ 10개월선(월봉 10개월 평균)으로 근사했습니다.':'200일선은 일봉 수정주가의 200거래일 평균이며, 각 달 마지막 거래일 값을 씁니다.'}
- if(D.data_fix){const f=D.data_fix;document.getElementById('dfix').textContent=`주식수 자료 오류 정리: 직전 정상값 대비 5배 넘게 튄 주식수 ${f.shares_rejected}건(${f.shares_tickers}종목)은 버리고 직전 값을 썼고, 시가총액이 매출·자본의 100배를 넘는 말이 안 되는 달 ${f.implausible_rows.toLocaleString()}건(${Object.keys(f.implausible_tickers).length}종목 이상)은 분석에서 뺐습니다.`}
+ if(D.data_fix){const f=D.data_fix;document.getElementById('dfix').textContent=`주식수 자료 오류 정리: 직전 정상값 대비 5배 넘게 튄 주식수 ${f.shares_rejected}건(${f.shares_tickers}종목)은 버리고 직전 값을 썼고, Yahoo 현재 시가총액과 주식수가 1.8배 넘게 어긋난 ${f.rescaled_count||0}종목(ADR 비율·단위 오류)은 그 비율로 바로잡았고, 시가총액이 매출·자본의 100배를 넘는 말이 안 되는 달 ${f.implausible_rows.toLocaleString()}건(${Object.keys(f.implausible_tickers).length}종목 이상)은 분석에서 뺐습니다.`}
  if(D.search){document.getElementById('ntest').textContent=D.search.tested.toLocaleString()+(D.search.sector_neutral?'':' (업종 정보가 없어 같은 달 전체 순위 사용)')}
  document.getElementById('upd').textContent=`갱신 ${D.updated} · 기준월 ${D.asof_month} · 분석 ${D.period.features_from}~${D.period.last_label} 시작 시점`;
  const c=[['분석 종목',D.universe.tickers.toLocaleString()+'개'],['종목·월 표본',D.universe.rows.toLocaleString()],
