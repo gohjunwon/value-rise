@@ -9,6 +9,8 @@ import yfinance as yf
 
 WORK = "work"
 START = "2015-06-01"
+os.makedirs(os.path.join(WORK, "yfcache"), exist_ok=True)
+yf.set_tz_cache_location(os.path.join(WORK, "yfcache"))  # 'database is locked' 오류 방지
 
 
 def col(df, name, chunk):
@@ -43,14 +45,31 @@ def main():
                 time.sleep(15)
         print(f"{min(i + B, len(tickers))}/{len(tickers)}", flush=True)
         time.sleep(1)
+    # 실패한 종목은 하나씩 다시 받기
+    got = set()
+    for fr in A:
+        got |= {c for c in fr.columns if fr[c].notna().any()}
+    missing = [t for t in tickers if t not in got]
+    print("retry missing:", len(missing))
+    for t in missing:
+        try:
+            df = yf.download(t, start=START, interval="1mo", auto_adjust=False, actions=True,
+                             progress=False, threads=False, multi_level_index=False)
+            if len(df) and df["Adj Close"].notna().any():
+                A.append(df[["Adj Close"]].rename(columns={"Adj Close": t}))
+                C.append(df[["Close"]].rename(columns={"Close": t}))
+                if "Stock Splits" in df:
+                    S.append(df[["Stock Splits"]].rename(columns={"Stock Splits": t}))
+        except Exception as ex:
+            print("fail", t, ex)
     for frames, fn in ((A, "adj.csv"), (C, "close.csv"), (S, "splits.csv")):
         px = pd.concat(frames, axis=1)
-        px = px.loc[:, ~px.columns.duplicated()]
         idx = pd.to_datetime(px.index)
         if idx.tz is not None:
             idx = idx.tz_convert(None)
         px.index = idx.to_period("M").to_timestamp()
         px = px.groupby(level=0).last() if fn != "splits.csv" else px.replace(0, pd.NA).groupby(level=0).prod(min_count=1)
+        px = px.astype(float).T.groupby(level=0).last().T  # 같은 종목 중복 열 합치기(값 있는 것 사용)
         px.to_csv(os.path.join(WORK, fn))
         print("saved", fn, px.shape)
 

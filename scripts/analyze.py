@@ -186,7 +186,7 @@ def build_rows(comps, adj, close, splits, spy):
             r["lmcap"] = math.log10(mcap)
             r["mcap"] = mcap
             # 라벨 (2년 뒤)
-            if i + H < n and np.isfinite(a[i + H]):
+            if i + H < n - 1 and np.isfinite(a[i + H]):
                 fw = a[i + 1:i + H + 1]
                 r24 = a[i + H] / a[i] - 1
                 r["r24"] = r24
@@ -319,6 +319,9 @@ def main():
     names = {c["tickers"][0].replace(".", "-"): c["name"] for c in comps}
     df = build_rows(comps, adj, close, splits, spy)
     print("rows", len(df), "tickers", df["tk"].nunique())
+    for tk in ("AAPL", "NVDA", "MSFT", "TSLA"):
+        chk = df[(df["tk"] == tk) & df["month"].isin(pd.to_datetime(["2016-06-01", "2020-06-01", "2024-06-01"]))]
+        print("CHECK mcap", tk, [(m.strftime("%Y-%m"), round(v / 1e9)) for m, v in zip(chk["month"], chk["mcap"])])
     for b in BOOLS:
         if b in df:
             df[b] = df[b].astype(float)
@@ -349,13 +352,12 @@ def main():
         x_all, x_st = lab[f].dropna(), starts[f].dropna()
         if len(x_all) < 1000 or len(x_st) < 50:
             continue
-        qs = x_all.quantile([0.2, 0.4, 0.6, 0.8]).values
+        sub_all = lab[lab[f].notna()]
+        qb = pd.qcut(sub_all[f].rank(method="first"), 5, labels=False)
         buckets = []
-        edges = [-np.inf, *qs, np.inf]
         for b in range(5):
-            mm = (lab[f] > edges[b]) & (lab[f] <= edges[b + 1])
-            sub = lab[mm]
-            buckets.append({"lo": None if b == 0 else float(edges[b]), "hi": None if b == 4 else float(edges[b + 1]),
+            sub = sub_all[qb == b]
+            buckets.append({"lo": None if b == 0 else float(sub[f].min()), "hi": None if b == 4 else float(sub[f].max()),
                             "n": int(len(sub)), "up2": float(sub["up2"].mean()), "steady": float(sub["steady"].mean())})
         st_rates = [bk["steady"] for bk in buckets]
         common.append({"key": f, "name": nm, "unit": unit, "pct": f in PCT,
@@ -385,13 +387,21 @@ def main():
                           "train": stats(train[rm_tr]), "test": stats(test[rm_te]),
                           "years": by_year(pd.concat([train, test]), np.concatenate([rm_tr, rm_te])),
                           "now_count": int(rm_now.sum())})
-    rules.sort(key=lambda r: -(r["test"].get("up2", 0)))
+    base_test = stats(test)
+    n_now = max(1, len(now))
+    for r in rules:
+        t = r["test"]
+        lift = t.get("up2", 0) - base_test.get("up2", 0)
+        r["lift"] = lift
+        # 통과: 검증 확률이 평균보다 5%p 이상 높고, 50종목 이상에서 확인, 지금 전체의 15% 이하만 해당(너무 넓은 조건 제외)
+        r["passed"] = bool(t.get("n", 0) >= 300 and t.get("tickers", 0) >= 50 and lift >= 0.05
+                           and r["now_count"] <= 0.15 * n_now)
+    rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("up2", 0))))
 
-    # 4) 현재 후보 (검증 기간에 평균보다 3%p 이상 나았던 규칙만 사용)
-    res_base_up2 = stats(test).get("up2", 0)
+    # 4) 현재 후보 (검증 통과 조건만 사용)
     picks = {}
     for r in rules:
-        if r["test"].get("n", 0) < 100 or r["test"]["up2"] <= res_base_up2 + 0.03:
+        if not r["passed"]:
             continue
         m = rule_mask(now, [tuple(c) for c in r["conds"]])
         for _, row in now[m].iterrows():
@@ -400,9 +410,9 @@ def main():
                                              "f": {k: (None if pd.isna(row.get(k)) else float(row[k]))
                                                    for k in ("rev_g", "op_m", "roe", "ey", "fcf_y", "ps", "de", "mom12", "mcap")}})
             p["rules"].append(r["id"])
-            p["best_up2"] = max(p["best_up2"], r["test"]["up2"])
-            p["best_steady"] = max(p["best_steady"], r["test"]["steady"])
-    picks = sorted(picks.values(), key=lambda p: (-len(p["rules"]), -p["best_up2"]))[:300]
+            if r["test"]["up2"] > p["best_up2"]:  # 확률·꾸준상승은 같은 조건 기준으로 표시
+                p["best_up2"], p["best_steady"], p["best_rule"] = r["test"]["up2"], r["test"]["steady"], r["id"]
+    picks = sorted(picks.values(), key=lambda p: (-p["best_up2"], -len(p["rules"])))[:300]
 
     # 5) 대표 사례: 10년간 크게 꾸준히 오른 종목의 초입
     ex = starts.sort_values("r24", ascending=False).drop_duplicates("tk").head(40)
@@ -416,7 +426,8 @@ def main():
            "period": {"features_from": FEAT_START.strftime("%Y-%m"), "train_end": TRAIN_END.strftime("%Y-%m"),
                       "last_label": lab["month"].max().strftime("%Y-%m")},
            "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now))},
-           "base": {"all": stats(lab), "train": stats(train), "test": stats(test)},
+           "base": {"all": stats(lab), "train": stats(train), "test": base_test},
+           "passed_rules": int(sum(r["passed"] for r in rules)),
            "episodes": {"count": int(len(starts)), "tickers": int(starts["tk"].nunique())},
            "base_by_year": by_year(lab.reset_index(drop=True), np.ones(len(lab), bool)),
            "features": {k: {"name": v[0], "unit": v[1], "pct": k in PCT} for k, v in FEATURES.items()},
