@@ -459,7 +459,111 @@ def trait_text(f, side):
 RESEARCH_WINDOWS = (3, 6, 9, 12, 18, 24)
 
 
-def research_windows(df, adj, ma, spy):
+M18 = 18  # '18개월' 탭: 18개월 분석으로 지금 후보 찾기
+
+
+def path_monthly(sub, A, up, spy, col, W, gap):
+    """신호 뒤 1~W개월 각 달: 그달 100일선 상승 비율·S&P500보다 더 오른 비율·평균/중앙값 수익률 (독립 표본)"""
+    lab = dedup(sub, gap)
+    if len(lab) < 20:
+        return {"n": int(len(lab))}
+    ii = lab["i"].values
+    jj = np.array([col[t] for t in lab["tk"].values])
+    out = []
+    for k in range(1, W + 1):
+        a0, ak = A[ii, jj], A[ii + k, jj]
+        r = ak / a0 - 1
+        sr = spy[ii + k] / spy[ii] - 1
+        u = up[ii + k, jj]
+        ok = np.isfinite(r) & np.isfinite(u)
+        out.append({"m": k, "n": int(ok.sum()), "ma_up": float(u[ok].mean()), "beat": float((r[ok] > sr[ok]).mean()),
+                    "up": float((r[ok] > 0).mean()), "mean": float(r[ok].mean()), "med": float(np.median(r[ok])),
+                    "spy_med": float(np.median(sr[ok]))})
+    return {"n": int(len(lab)), "months": out}
+
+
+def peak_arr(sub, A, col, W):
+    """신호 뒤 W개월 안 최고가까지 걸린 개월 수 분포"""
+    if len(sub) < 20:
+        return {"n": int(len(sub))}
+    ii = sub["i"].values
+    jj = np.array([col[t] for t in sub["tk"].values])
+    pm, pr = [], []
+    for i, j in zip(ii, jj):
+        w = A[i + 1:i + W + 1, j]
+        if np.isfinite(w).all():
+            pm.append(int(np.argmax(w)) + 1)
+            pr.append(float(w.max() / A[i, j] - 1))
+    x = pd.Series(pm)
+    if len(x) < 20:
+        return {"n": int(len(x))}
+    return {"n": int(len(x)), "p25": float(x.quantile(0.25)), "med": float(x.median()), "p75": float(x.quantile(0.75)),
+            "peak_r_med": float(np.median(pr)), "share_last3": float((x > W - 3).mean())}
+
+
+def m18_section(df, lab, P, S_, base, traits, combos, A, up, spy, col, gap, names):
+    """18개월 탭: 18개월 1위 조합·상위 특징 5개로 지금 종목 찾기 → data/m18.json (매주 자동 갱신)"""
+    W = M18
+    now = df[df["i"] == df["i"].max()].reset_index(drop=True)
+    top5 = traits[:5]
+    best = next((c for c in combos if c["both_above"]), combos[0] if combos else None)
+    starts = lab[lab["start"]]
+    res = {"window": W, "asof_month": now["month"].iloc[0].strftime("%Y-%m"), "base": base,
+           "top5": [{k: t[k] for k in ("key", "side", "text", "early", "late", "min")} for t in top5],
+           "winners": int(len(starts)), "combo": None, "score_groups": [], "combo_picks": [], "score_picks": []}
+    feat = lambda r: {k: (None if pd.isna(r.get(k)) else float(r[k])) for k in
+                      ("rev_g", "op_m", "roe", "debt_chg", "sh_chg", "mom12", "hi52", "mcap")}
+    res["peak_all_winners"] = peak_arr(starts, A, col, W)
+    res["monthly_base"] = path_monthly(lab[lab["period"] != ""], A, up, spy, col, W, gap)
+    if best:
+        m_lab = np.ones(len(lab), bool)
+        m_now = np.ones(len(now), bool)
+        for f, side in best["traits"]:
+            m_lab &= band_mask(lab, f, side)
+            m_now &= band_mask(now, f, side)
+        cw = starts[m_lab[lab["start"].values]]
+        res["combo"] = {**{k: best[k] for k in ("text", "traits", "early", "late", "lift_early", "lift_late", "both_above")},
+                        "now_count": int(m_now.sum()), "winners": int(len(cw)),
+                        "peak": peak_arr(cw, A, col, W) if len(cw) >= 20 else res["peak_all_winners"],
+                        "peak_src": "조합 승자" if len(cw) >= 20 else "18개월 승자 전체",
+                        "monthly": path_monthly(lab[m_lab & (lab["period"] != "").values], A, up, spy, col, W, gap)}
+        for _, r in now[m_now].sort_values("mcap", ascending=False).iterrows():
+            res["combo_picks"].append({"tk": r["tk"], "name": names.get(r["tk"], ""), "sec": r["sec"], "f": feat(r)})
+    # 특징 점수: 상위 특징 5개 중 몇 개를 가졌나
+    cnt_lab = sum(band_mask(lab, t["key"], t["side"]).astype(int) for t in top5) if top5 else np.zeros(len(lab), int)
+    has_now = {t["key"]: band_mask(now, t["key"], t["side"]) for t in top5}
+    cnt_now = sum(v.astype(int) for v in has_now.values()) if top5 else np.zeros(len(now), int)
+    for kmin in (2, 3, 4, 5):
+        if kmin > len(top5):
+            break
+        g = {p: hit(P[p][(cnt_lab >= kmin)[(lab["period"] == p).values]], gap=gap) for p in P}
+        sw = starts[(cnt_lab >= kmin)[lab["start"].values]]
+        res["score_groups"].append({"kmin": kmin, **{p: {x: g[p].get(x) for x in ("n", "tickers", "rate", "lo", "hi")} for p in P},
+                                    "now_count": int((cnt_now >= kmin).sum()),
+                                    "peak": peak_arr(sw, A, col, W) if len(sw) >= 20 else res["peak_all_winners"],
+                                    "monthly": path_monthly(lab[(cnt_lab >= kmin) & (lab["period"] != "").values], A, up, spy, col, W, gap)})
+    sel = now[cnt_now >= 3].assign(_k=cnt_now[cnt_now >= 3]).sort_values(["_k", "mcap"], ascending=[False, False]).head(150)
+    for _, r in sel.iterrows():
+        res["score_picks"].append({"tk": r["tk"], "name": names.get(r["tk"], ""), "sec": r["sec"], "score": int(r["_k"]),
+                                   "has": [t["key"] for t in top5 if bool(band_mask(sel.loc[[_]], t["key"], t["side"])[0])],
+                                   "f": feat(r)})
+
+    def clean(o):
+        if isinstance(o, dict):
+            return {k: clean(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [clean(v) for v in o]
+        if isinstance(o, (np.floating, np.integer)):
+            o = o.item()
+        if isinstance(o, float) and not math.isfinite(o):
+            return None
+        return o
+    with open(os.path.join(OUT, "m18.json"), "w") as f:
+        json.dump(clean(res), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+    print("M18 combo", res["combo"] and res["combo"]["text"], len(res["combo_picks"]), "score picks", len(res["score_picks"]))
+
+
+def research_windows(df, adj, ma, spy, names=None):
     """연구용(사이트 정의는 안 바꿈): 승자 판정 기간을 3·6·9·12·18·24개월로 바꿔 가며
     '상승 시작점의 재무 특징이 얼마나 뚜렷한지' 비교 → data/research_windows.json
     승자(W개월) = W개월 동안 월말 일봉 100일선이 매달 전달보다 높고 + W개월 수익률 > S&P500
@@ -529,7 +633,7 @@ def research_windows(df, adj, ma, spy):
         combos = []
         for kk in (2, 3):
             for cb in combinations(top, kk):
-                row = {"text": [t["text"] for t in cb]}
+                row = {"text": [t["text"] for t in cb], "traits": [[t["key"], t["side"]] for t in cb]}
                 for p in P:
                     m = np.ones(len(P[p]), bool)
                     for t in cb:
@@ -554,6 +658,8 @@ def research_windows(df, adj, ma, spy):
         print("WINDOW", W, res["episodes"], json.dumps({k: res[k] for k in ("strong_traits", "mid_traits", "score")}),
               [(t["text"], round(t["min"], 2)) for t in traits[:5]], flush=True)
         out.append(res)
+        if W == M18:
+            m18_section(df, lab, P, S_, base, traits, combos, A, up, spy, col, gap, names)
     # 가장 뚜렷한 기간: 1위 조합이 두 기간 모두 기준선보다 확실히 높은(신뢰구간 하한 > 기준선) 기간 중 점수(두 기간 중 낮은 배수)가 가장 큰 것
     best = max(out, key=lambda r: (bool(r["best_combo"] and r["best_combo"]["both_above"]), r["score"], r["strong_traits"]))
     rj = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "windows": out,
@@ -777,7 +883,7 @@ def main():
     with open(os.path.join(OUT, "results.json"), "w") as f:
         json.dump(clean(res), f, allow_nan=False, ensure_ascii=False, separators=(",", ":"), default=lambda o: None)
     print("done. winners", len(starts), "traits", len(traits), "combos", len(combos), "picks", len(picks))
-    research_windows(df, adj, ma, spy)
+    research_windows(df, adj, ma, spy, names)
 
 
 if __name__ == "__main__":
