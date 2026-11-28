@@ -12,20 +12,10 @@ QS = "https://query2.finance.yahoo.com/v10/finance/quoteSummary/"
 
 def tickers():
     tk = set()
-    try:
-        r = json.load(open(os.path.join(OUT, "results.json")))
-        tk |= {p["tk"] for p in r.get("picks", [])}
-    except Exception:
-        pass
-    try:
-        m = json.load(open(os.path.join(OUT, "m18.json")))
-        tk |= {p["tk"] for p in m.get("combo_picks", []) + m.get("score_picks", [])}
-    except Exception:
-        pass
-    try:
+    try:  # 후보 목록은 '상승 1개월 후' 메인 규칙(6개월·18개월)뿐
         o = json.load(open(os.path.join(OUT, "obs1.json")))
         for w in ("6", "18"):
-            tk |= {p["tk"] for p in (o.get(w) or {}).get("picks", [])}
+            tk |= {p["tk"] for p in ((o.get(w) or {}).get("main") or {}).get("picks", [])}
     except Exception:
         pass
     return sorted(tk)
