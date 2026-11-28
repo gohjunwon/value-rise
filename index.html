@@ -65,7 +65,9 @@ ol li,ul li{margin:4px 0}
 
 <section class="pane" id="rules">
 <p class="sub">학습 기간에서 찾은 조건을 검증 기간에 그대로 적용한 결과입니다. 학습보다 검증 확률이 크게 낮다면 과거에만 맞았던 조건일 가능성이 큽니다.</p>
-<div id="rl"></div>
+<h2>기간별 성과 (2년 보유 기준)</h2><div class="tbl"><table id="pd"></table></div>
+<p class="sub">전략 = 검증 통과 조건 중 하나라도 해당하는 종목을 산 경우. 수익률은 2년 보유 기준, 연환산은 중앙값 기준.</p>
+<h2>조건별 결과</h2><div id="rl"></div>
 </section>
 
 <section class="pane" id="ex">
@@ -124,6 +126,11 @@ function render(){
   <div class="bars">${yrs.map(([y,v])=>`<div class="${+y<=+D.period.train_end.slice(0,4)?'tr':''}" style="height:${Math.max(2,v.up2*100)}%"><i>${Math.round(v.up2*100)}</i></div>`).join('')}</div>
   <div class="blab">${yrs.map(([y])=>`<span>${String(y).slice(2)}</span>`).join('')}</div>
   <div class="sub" style="margin-top:4px">시작 연도별 2년 상승확률(%) · 회색=학습 기간, 초록=검증 기간 · 검증 평균 ${P(D.base.test.up2)}</div></div>`}).join('')||'<p>조건 없음</p>';
+ // periods
+ if(D.periods){let h='<tr><th class="l">기간</th><th class="l">대상</th><th>상승확률</th><th>2년 수익 평균</th><th>2년 수익 중앙값</th><th>연환산</th><th>S&P500 초과</th><th>같은 기간 S&P500</th></tr>';
+  D.periods.forEach(p=>{[['시장 전체',p.market],['전략',p.strategy]].concat(p.rules.map(r=>[r.id,r])).forEach(([nm,x],j)=>{if(!x||!x.n)return;
+   h+=`<tr><td class="l">${j==0?p.name:''}</td><td class="l">${nm}</td><td><b>${P(x.up2)}</b></td><td>${P(x.mean_r24)}</td><td>${P(x.med_r24)}</td><td>${P(x.med_ann)}</td><td>${P(x.beat)}</td><td>${P(x.spy_r24)}</td></tr>`})});
+  document.getElementById('pd').innerHTML=h;}
  // common
  document.getElementById('cf').innerHTML=D.common.map(f=>{
   if(f.bool) return `<div class="card"><b style="font-size:15px">${f.name}</b>

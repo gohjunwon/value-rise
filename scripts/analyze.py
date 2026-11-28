@@ -191,7 +191,8 @@ def build_rows(comps, adj, close, splits, spy):
                 r24 = a[i + H] / a[i] - 1
                 r["r24"] = r24
                 r["up2"] = r24 > 0
-                r["beat"] = r24 > (spy[i + H] / spy[i] - 1)
+                r["spy24"] = spy[i + H] / spy[i] - 1
+                r["beat"] = r24 > r["spy24"]
                 y1 = a[i + 12] / a[i] if np.isfinite(a[i + 12]) else np.nan
                 r["steady"] = bool(r24 >= 0.5 and y1 >= 1.10 and a[i + H] >= a[i + 12] * 1.05
                                    and np.nanmin(fw) / a[i] >= 0.85)
@@ -216,6 +217,16 @@ def stats(sub):
             "up2": float(lab["up2"].mean()), "steady": float(lab["steady"].mean()),
             "beat": float(lab["beat"].mean()), "med_r24": float(lab["r24"].median()),
             "p10_r24": float(lab["r24"].quantile(0.1))}
+
+
+def perf(sub):
+    lab = sub[sub["up2"].notna()]
+    if len(lab) == 0:
+        return {"n": 0}
+    med = float(lab["r24"].median())
+    return {"n": int(len(lab)), "tickers": int(lab["tk"].nunique()), "up2": float(lab["up2"].mean()),
+            "beat": float(lab["beat"].mean()), "mean_r24": float(lab["r24"].mean()), "med_r24": med,
+            "med_ann": (1 + med) ** 0.5 - 1, "spy_r24": float(lab["spy24"].mean())}
 
 
 def make_conditions(train):
@@ -398,6 +409,29 @@ def main():
                            and r["now_count"] <= 0.15 * n_now)
     rules.sort(key=lambda r: (not r["passed"], -(r["test"].get("up2", 0))))
 
+    # 3-1) 기간별 성과 (코로나 제외 등)
+    labr = lab.reset_index(drop=True)
+    ym = labr["month"].dt.strftime("%Y-%m")
+    periods = []
+    for pname, lo, hi, ex in (("최근 5년 (2020년 매수 제외)", "2019-11", "2024-10", ("2020-01", "2020-12")),
+                              ("최근 5년 (전체)", "2019-11", "2024-10", None),
+                              ("10년 전체", "2016-06", "2024-10", None)):
+        pm = ((ym >= lo) & (ym <= hi)).values.copy()
+        if ex:
+            pm &= ~((ym >= ex[0]) & (ym <= ex[1])).values
+        any_pass = np.zeros(len(labr), bool)
+        rows_p = []
+        for r in rules:
+            if not r["passed"]:
+                continue
+            rm = rule_mask(labr, [tuple(c) for c in r["conds"]])
+            any_pass |= rm
+            rows_p.append({"id": r["id"], "text": r["text"], **perf(labr[pm & rm])})
+        periods.append({"name": pname, "from": lo, "to": hi, "exclude": ex, "market": perf(labr[pm]),
+                        "strategy": perf(labr[pm & any_pass]), "rules": rows_p})
+        print("PERIOD", pname, json.dumps({"market": perf(labr[pm]), "strategy": perf(labr[pm & any_pass]),
+                                           "rules": rows_p}, ensure_ascii=False))
+
     # 4) 현재 후보 (검증 통과 조건만 사용)
     picks = {}
     for r in rules:
@@ -428,6 +462,7 @@ def main():
            "universe": {"rows": int(len(df)), "tickers": int(df["tk"].nunique()), "now": int(len(now))},
            "base": {"all": stats(lab), "train": stats(train), "test": base_test},
            "passed_rules": int(sum(r["passed"] for r in rules)),
+           "periods": periods,
            "episodes": {"count": int(len(starts)), "tickers": int(starts["tk"].nunique())},
            "base_by_year": by_year(lab.reset_index(drop=True), np.ones(len(lab), bool)),
            "features": {k: {"name": v[0], "unit": v[1], "pct": k in PCT} for k, v in FEATURES.items()},
