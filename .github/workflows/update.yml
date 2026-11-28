@@ -46,6 +46,7 @@ jobs:
             work/ma100.csv
             work/ma200.csv
             work/vol.csv
+            work/jump.csv
             work/sic.json
           key: vr-work-${{ github.run_id }}
           restore-keys: vr-work-
@@ -69,7 +70,7 @@ jobs:
         id: extra
         run: |
           NEED=0
-          if [ "${{ steps.mode.outputs.mode }}" = "full" ] || [ ! -f work/ma100.csv ] || [ ! -f work/vol.csv ]; then echo "ma=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
+          if [ "${{ steps.mode.outputs.mode }}" = "full" ] || [ ! -f work/ma100.csv ] || [ ! -f work/vol.csv ] || [ ! -f work/jump.csv ]; then echo "ma=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
           if [ "${{ steps.mode.outputs.mode }}" = "full" ] || [ ! -f work/sic.json ]; then echo "sic=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
           if [ "${{ steps.mode.outputs.mode }}" = "full" ] || ! python -c "import json,sys; sys.exit(0 if 'yahoo_shares_tried' in json.load(open('work/universe_meta.json')) else 1)" 2>/dev/null; then echo "ysh=1" >> "$GITHUB_OUTPUT"; NEED=1; fi
           echo "need=$NEED" >> "$GITHUB_OUTPUT"
@@ -103,6 +104,7 @@ jobs:
             work/ma100.csv
             work/ma200.csv
             work/vol.csv
+            work/jump.csv
             work/sic.json
           key: vr-work-${{ github.run_id }}
       - name: 10년 백테스트 분석

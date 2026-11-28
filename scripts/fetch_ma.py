@@ -2,6 +2,7 @@
 work/ma100.csv : 각 달 마지막 거래일의 100일 이동평균(수정주가, 그날까지의 과거 100거래일만 사용)
 work/ma200.csv : 같은 방식의 200일 이동평균
 work/vol.csv   : 각 달 거래량 합계
+work/jump.csv  : 각 달 하루 최대 상승률(수정주가 기준)
 월봉(adj.csv)과 같은 형식(행=월, 열=티커). 실패하면 분석은 5개월선 근사로 넘어감
 """
 import os, sys, time
@@ -17,7 +18,11 @@ yf.set_tz_cache_location(os.path.join(WORK, "yfcache"))
 def to_month(x, how):
     x.index = x.index.to_period("M").to_timestamp()
     g = x.groupby(level=0)
-    return g.last() if how == "last" else g.sum(min_count=1)
+    if how == "last":
+        return g.last()
+    if how == "max":
+        return g.max()
+    return g.sum(min_count=1)
 
 
 def monthly(px, vol):
@@ -30,6 +35,8 @@ def monthly(px, vol):
     for w in (100, 200):
         ma = px.rolling(w, min_periods=w).mean().where(px.notna())  # 그날 거래가 없으면 값 없음
         out[w] = to_month(ma, "last")
+    ret = px.pct_change(fill_method=None)
+    out["jump"] = to_month(ret, "max")
     if vol is not None:
         vol = vol.astype(float)
         vol.index = idx
@@ -41,7 +48,7 @@ def main():
     adj = pd.read_csv(os.path.join(WORK, "adj.csv"), index_col=0, nrows=1)
     tickers = list(adj.columns)
     print("tickers:", len(tickers), flush=True)
-    res, B = {100: [], 200: [], "vol": []}, 120
+    res, B = {100: [], 200: [], "vol": [], "jump": []}, 120
     t0 = time.time()
     for i in range(0, len(tickers), B):
         chunk = tickers[i:i + B]
@@ -69,7 +76,7 @@ def main():
             break
     if not res[100]:
         sys.exit("일봉을 받지 못함")
-    for k, fn in ((100, "ma100.csv"), (200, "ma200.csv"), ("vol", "vol.csv")):
+    for k, fn in ((100, "ma100.csv"), (200, "ma200.csv"), ("vol", "vol.csv"), ("jump", "jump.csv")):
         if not res[k]:
             continue
         x = pd.concat(res[k], axis=1)

@@ -489,6 +489,149 @@ MAIN_RULES = {
 }
 
 
+FAIL_FEATS = {  # 실패 분석에 쓰는 지표(원래 값 기준)
+    "d100": "주가의 100일선 위 거리", "d200": "주가의 200일선 위 거리", "ret1": "1개월 수익률",
+    "mom3": "3개월 수익률", "mom6": "6개월 수익률", "mom12": "12개월 수익률",
+    "ext_z": "1개월 상승 ÷ 평소 월 변동폭(과열 정도)", "jump": "그달 하루 최대 상승률",
+    "jump_share": "그달 상승 중 하루에 몰린 비율", "vratio": "거래량 급증 크기(1개월 ÷ 직전 6개월)",
+    "vol12": "12개월 변동성", "lmcap": "시가총액(log)", "ps": "PSR(시총/매출)", "op_m": "영업이익률",
+    "gp_m": "매출총이익률", "rev_g": "매출 성장률", "ni_g": "순이익 성장률", "sh_chg": "주식수 증가율(희석)",
+    "age": "주가 자료 기간(개월, 짧으면 최근 상장)", "spy_trend": "S&P500의 200일선 대비 위치",
+    "ma_slope1": "100일선 1개월 기울기", "roe": "ROE", "earn": "그달 실적 공시",
+}
+FAIL_EARLY_END = pd.Timestamp("2019-12-01")
+FAIL_LATE_FROM = pd.Timestamp("2021-01-01")
+
+
+def excl_mask(dd, ex):
+    """제외 조건에 걸리는 행(True = 제외)"""
+    x = dd[ex["key"]]
+    if ex["op"] == ">=":
+        return (x >= ex["thr"]).fillna(False).values
+    if ex["op"] == "<=":
+        return (x <= ex["thr"]).fillna(False).values
+    return (x == ex["thr"]).fillna(False).values
+
+
+def excl_text(ex):
+    nm = FAIL_FEATS.get(ex["key"], ex["key"])
+    if ex["key"] == "earn":
+        return "그달 실적 공시가 " + ("있음" if ex["thr"] == 1 else "없음")
+    pct = ex["key"] not in ("ext_z", "vratio", "ps", "age", "lmcap")
+    v = ex["thr"]
+    sv = f"{v * 100:.1f}%" if pct else (f"${10 ** v / 1e9:.1f}B" if ex["key"] == "lmcap" else f"{v:.2f}")
+    return f"{nm} {'≥' if ex['op'] == '>=' else '≤'} {sv}"
+
+
+def fail_study(d, rule, A, up, spy, months, jj, o, n):
+    """6개월 메인 규칙에 맞았던 종목·월의 '2개월 안 실패' 분석과 제외 조건 고르기(앞 기간에서 고르고 뒤 기간에서 확인)
+    실패 = 관찰 달 뒤 2개월 수익률 < 0 또는 다음 1·2개월 중 100일선이 한 번이라도 내려감. 2020년(관찰 달 2019.11~2020.12) 제외"""
+    m = d["cond"].values.copy()
+    for k_, sd in rule:
+        m &= obs_mask(d, k_, sd)
+    m &= (o + H < n - 1)
+    mo = months[np.clip(o, 0, n - 1)]
+    covid = (mo >= pd.Timestamp("2019-11-01")) & (mo <= pd.Timestamp("2020-12-01"))
+    m &= ~np.asarray(covid)
+    idx = np.where(m)[0]
+    sub = d.iloc[idx].copy()
+    oo, jv = o[idx], jj[idx]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r2 = A[oo + 2, jv] / A[oo, jv] - 1
+        madown = (up[oo + 1, jv] == 0) | (up[oo + 2, jv] == 0)
+        # 6개월 승자(시작 달 = 관찰 달의 전달) — 확률 비교용
+        s0 = oo - 1
+        uu = np.vstack([up[s0 + k, jv] for k in range(1, H + 1)])
+        win = np.all(uu == 1, axis=0) & (A[s0 + H, jv] / A[s0, jv] > spy[s0 + H] / spy[s0])
+        win = np.where(np.isfinite(uu).all(axis=0), win.astype(float), np.nan)
+    ok = np.isfinite(r2) & np.isfinite(up[oo + 1, jv]) & np.isfinite(up[oo + 2, jv])
+    sub = sub[ok].copy()
+    sub["r2neg"] = (r2[ok] < 0).astype(float)
+    sub["madown"] = madown[ok].astype(float)
+    sub["fail"] = ((r2[ok] < 0) | madown[ok]).astype(float)
+    sub["win"] = win[ok]
+    sub["period"] = np.where(sub["month"] <= FAIL_EARLY_END, "early", np.where(sub["month"] >= FAIL_LATE_FROM, "late", ""))
+    E, L = sub[sub["period"] == "early"], sub[sub["period"] == "late"]
+    summ = lambda x: {"n": int(len(x)), "fail": float(x["fail"].mean()) if len(x) else None,
+                      "r2neg": float(x["r2neg"].mean()) if len(x) else None, "madown": float(x["madown"].mean()) if len(x) else None,
+                      "both": float(((x["r2neg"] == 1) & (x["madown"] == 1)).mean()) if len(x) else None,
+                      "n_fail": int(x["fail"].sum()), "n_r2neg": int(x["r2neg"].sum()), "n_madown": int(x["madown"].sum())}
+    res = {"all": summ(sub), "early": summ(E), "late": summ(L)}
+    # 실패에 많이 나타난 특징: 앞 기간 표본의 상위·하위 20% 기준값을 고정해 앞·뒤 기간 실패율 비교
+    feats = []
+    for f in FAIL_FEATS:
+        if f not in sub:
+            continue
+        xe = E[f].dropna()
+        if len(xe) < 100:
+            continue
+        sides = [("==", 1.0), ("==", 0.0)] if f == "earn" else [(">=", float(xe.quantile(0.8))), ("<=", float(xe.quantile(0.2)))]
+        for op, thr in sides:
+            ex = {"key": f, "op": op, "thr": thr}
+            row = {**ex, "text": excl_text(ex)}
+            good = True
+            for nm_, X in (("early", E), ("late", L)):
+                mm = excl_mask(X, ex)
+                if mm.sum() < 30 or len(X) == 0:
+                    good = False
+                    break
+                fr, base_fr = float(X["fail"].values[mm].mean()), float(X["fail"].mean())
+                row[nm_] = {"n": int(mm.sum()), "fail": fr, "lift": fr / base_fr if base_fr else None}
+            if good:
+                row["min_lift"] = min(row["early"]["lift"], row["late"]["lift"])
+                feats.append(row)
+    feats.sort(key=lambda r: -r["early"]["lift"])
+    sectors = []
+    for sec in sorted(sub["sec"].dropna().unique()):
+        e_, l_ = E[E["sec"] == sec], L[L["sec"] == sec]
+        if len(e_) >= 30 and len(l_) >= 30:
+            sectors.append({"sec": sec, "early": float(e_["fail"].mean()), "late": float(l_["fail"].mean()),
+                            "n_early": int(len(e_)), "n_late": int(len(l_))})
+
+    def evaluate(X, exs, dedup_gap=None):
+        keep = np.ones(len(X), bool)
+        for ex in exs:
+            keep &= ~excl_mask(X, ex)
+        Y = X[keep]
+        lab = Y[Y["win"].notna()]
+        h = hit(lab, gap=H) if len(lab) else {"n": 0}
+        return {"n": int(keep.sum()), "keep": float(keep.mean()) if len(X) else 0, "fail": float(Y["fail"].mean()) if len(Y) else None,
+                "win_raw": float(lab["win"].mean()) if len(lab) else None, "win": h.get("rate"), "win_n": h.get("n"),
+                "win_lo": h.get("lo"), "win_hi": h.get("hi")}
+    # 앞 기간에서 고르기: 실패율을 가장 많이 낮추고, 앞 기간 6개월 승자 확률이 떨어지지 않으며, 표본의 60% 이상 남는 1~2개
+    be = evaluate(E, [])
+    singles = []
+    for r in feats[:12]:
+        if r["early"]["lift"] <= 1.05:
+            continue
+        ex = {k: r[k] for k in ("key", "op", "thr")}
+        ev = evaluate(E, [ex])
+        if ev["keep"] >= 0.6 and (ev["win_raw"] or 0) >= (be["win_raw"] or 0) and ev["fail"] < be["fail"]:
+            singles.append((be["fail"] - ev["fail"], [ex]))
+    singles.sort(key=lambda z: -z[0])
+    cands = list(singles[:5])
+    for a_ in range(min(5, len(singles))):
+        for b_ in range(a_ + 1, min(5, len(singles))):
+            exs = singles[a_][1] + singles[b_][1]
+            if exs[0]["key"] == exs[1]["key"]:
+                continue
+            ev = evaluate(E, exs)
+            if ev["keep"] >= 0.6 and (ev["win_raw"] or 0) >= (be["win_raw"] or 0) and ev["fail"] < be["fail"]:
+                cands.append((be["fail"] - ev["fail"] - 0.02, exs))  # 2개짜리는 실패율을 2%p 이상 더 낮춰야 채택(단순한 쪽 우선)
+    cands.sort(key=lambda z: -z[0])
+    chosen = cands[0][1] if cands else []
+    bl = evaluate(L, [])
+    al = evaluate(L, chosen) if chosen else bl
+    ae = evaluate(E, chosen) if chosen else be
+    adopt = bool(chosen and al["fail"] < bl["fail"] and (al["win"] or 0) >= (bl["win"] or 0) and (al["win_n"] or 0) >= 100)
+    res.update({"traits": feats[:15], "sectors": sectors, "chosen": [{**ex, "text": excl_text(ex)} for ex in chosen],
+                "adopted": adopt, "before": {"early": be, "late": bl}, "after": {"early": ae, "late": al},
+                "excluded_2020": "관찰 달 2019.11~2020.12 제외(관찰 달과 그 뒤 2개월이 2020년에 걸리는 경우)"})
+    print("FAIL", json.dumps({k: res[k] for k in ("all", "early", "late")}), "chosen", [excl_text(e) for e in chosen],
+          "adopt", adopt, "late before/after", bl, al, flush=True)
+    return res
+
+
 def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
     """'상승 1개월 후 특징': 시작 달 s의 다음 달(o = s+1)에 보이는 모습으로 '그 W개월 구간이 승자인지' 맞히기 → data/obs1.json
     기준선 = 그달(o) 100일선이 올랐고 그달 수익률이 S&P500보다 높았던 모든 종목·월(1개월 뒤 투자자가 볼 수 있는 상태)"""
@@ -500,6 +643,7 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
     rd = lambda fn: pd.read_csv(os.path.join(WORK, fn), index_col=0, parse_dates=True).reindex(index=adj.index, columns=tks)
     M2 = rd("ma200.csv").values.astype(float) if os.path.exists(os.path.join(WORK, "ma200.csv")) else np.full_like(A, np.nan)
     V = rd("vol.csv").values.astype(float) if os.path.exists(os.path.join(WORK, "vol.csv")) else np.full_like(A, np.nan)
+    J = rd("jump.csv").values.astype(float) if os.path.exists(os.path.join(WORK, "jump.csv")) else np.full_like(A, np.nan)
     up = np.full_like(M, np.nan)
     up[1:] = np.where(np.isfinite(M[1:]) & np.isfinite(M[:-1]), (M[1:] > M[:-1]).astype(float), np.nan)
     # 실적 공시 달: 매출(TTM) 자료의 공시일이 있는 달
@@ -529,6 +673,18 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
         vprev = np.vstack([V[o - k, jj] for k in range(1, 7)])
         d["vratio"] = V[o, jj] / np.nanmean(vprev, axis=0)
     d["new52"] = (d["hi52"] >= -1e-9).astype(float)
+    # 실패 분석용 추가 지표(모두 그달 말까지의 값)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        d["ret1"] = ret1
+        d["ext_z"] = ret1 / (d["vol12"].values / math.sqrt(12))          # 1개월 상승이 평소 변동성의 몇 배인가(과열 정도)
+        d["jump"] = J[o, jj]                                              # 그달 하루 최대 상승률
+        d["jump_share"] = np.where(ret1 > 0, J[o, jj] / ret1, np.nan)     # 그달 상승 중 하루에 몰린 비율
+        first = {t: int(np.argmax(np.isfinite(A[:, k]))) for t, k in col.items()}
+        d["age"] = o - np.array([first.get(t, 0) for t in d["tk"].values])  # 주가 자료가 시작된 뒤 개월 수(2015.6 이후 상장 판단용)
+        sj = col.get("SPY")
+        spy_ma = M2[:, sj] if sj is not None and np.isfinite(M2[:, sj]).any() else pd.Series(spy).rolling(10).mean().values
+        d["spy_trend"] = spy[o] / spy_ma[o] - 1                           # S&P500이 200일선 위/아래
+    d["mom1"] = ret1
     d["earn"] = [float(i in filed.get(t, ())) for t, i in zip(d["tk"].values, o)]
     d["cond"] = okj & (up[o, jj] == 1) & (ret1 > sret1)
     # 새 기술 지표의 업종 내 순위
@@ -550,6 +706,8 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
     now = d[(d["i"] == i_basis) & d["cond"]]
     trait_keys = [(k, side) for k in list(FEATURES) + list(OBS_TECH) for side in ("hi", "lo")] + [(k, "yes") for k in OBS_BOOL]
     out = {}
+    fail6 = fail_study(d, MAIN_RULES["6"], A, up, spy, months, jj, o, n)
+    EXCL = {"6": [{k: e[k] for k in ("key", "op", "thr")} for e in fail6["chosen"]] if fail6["adopted"] else [], "18": []}
     for W in (6, M18):
         s_ = o - 1
         win = np.full(len(d), np.nan)
@@ -616,12 +774,20 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
         mlab = np.ones(len(lab), bool)
         for k_, sd in rule:
             mlab &= obs_mask(lab, k_, sd)
+        for ex in EXCL[str(W)]:  # 채택된 제외 조건
+            mlab &= ~excl_mask(lab, ex)
         mhit = {p: hit(P[p][mlab[(lab["period"] == p).values]], gap=gap) for p in P}
         wins = lab[mlab & (lab["win"] == 1).values]
         mnow = np.ones(len(now), bool)
         for k_, sd in rule:
             mnow &= obs_mask(now, k_, sd)
+        removed = []
+        for ex in EXCL[str(W)]:
+            em = excl_mask(now, ex) & mnow
+            removed += [{"tk": t, "why": excl_text(ex)} for t in now["tk"].values[em]]
+            mnow &= ~excl_mask(now, ex)
         main = {"rule": [[k_, sd] for k_, sd in rule], "text": [obs_text(k_, sd) for k_, sd in rule],
+                "excl": [{**ex, "text": excl_text(ex)} for ex in EXCL[str(W)]], "removed": removed,
                 **{p: {x: mhit[p].get(x) for x in ("n", "tickers", "rate", "lo", "hi")} for p in P},
                 "lift_early": (mhit["early"].get("rate") or 0) / base["early"]["rate"] if base["early"].get("rate") else None,
                 "lift_late": (mhit["late"].get("rate") or 0) / base["late"]["rate"] if base["late"].get("rate") else None,
@@ -636,6 +802,8 @@ def obs1_analysis(df, comps, adj, ma, spy, names, sic, extra=None):
                                         ("ret1_x", "ret1_x_r", "vratio", "vratio_r", "hi52", "new52", "lmcap_r", "vol12",
                                          "vol12_r", "ni_g", "ni_g_r", "ma_slope1", "d100", "mom6", "rev_g", "op_m", "mcap")}})
         print("MAIN", W, main["text"], {p: main[p].get("rate") for p in P}, "picks", len(main["picks"]), flush=True)
+        if W == 6:
+            main["fail"] = fail6
         out[str(W)] = {"window": W, "base": base, "n_cond_now": int(len(now)), "traits": traits[:12], "main": main,
                        "combos": combos[:8], "best": best,
                        "has_vol": bool(np.isfinite(V).any()), "has_ma200": bool(np.isfinite(M2).any())}
