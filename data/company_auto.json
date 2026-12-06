@@ -2218,5 +2218,29 @@
 "industry": "Biotechnology",
 "summary_en": "Xencor, Inc., a clinical-stage biopharmaceutical company, focuses on the discovery and development of engineered antibodies for the treatment of cancer and autoimmune diseases.",
 "summary_ko": "임상 단계의 바이오제약 회사인 Xencor, Inc.는 암 및 자가면역 질환 치료를 위한 가공 항체의 발견 및 개발에 중점을 두고 있습니다."
+},
+"KINS": {
+"sector": "Financial Services",
+"industry": "Insurance - Property & Casualty",
+"summary_en": "Kingstone Companies, Inc., through its subsidiary, Kingstone Insurance Company, provides property and casualty insurance products in the United States.",
+"summary_ko": "Kingstone Companies, Inc.는 자회사인 Kingstone Insurance Company를 통해 미국에서 재산 및 상해 보험 상품을 제공합니다."
+},
+"LIND": {
+"sector": "Consumer Cyclical",
+"industry": "Travel Services",
+"summary_en": "Lindblad Expeditions Holdings, Inc. provides marine expedition adventures and travel experience worldwide.",
+"summary_ko": "Lindblad Expeditions Holdings, Inc.는 전 세계적으로 해양 탐험 모험과 여행 경험을 제공합니다."
+},
+"RSVR": {
+"sector": "Communication Services",
+"industry": "Entertainment",
+"summary_en": "Reservoir Media, Inc. operates as a music publishing company.",
+"summary_ko": "Reservoir Media, Inc.는 음악 출판사로 운영되고 있습니다."
+},
+"TBCH": {
+"sector": "Technology",
+"industry": "Consumer Electronics",
+"summary_en": "Turtle Beach Corporation, an audio and gaming technology company, develops and markets audio and gaming accessory products under the Turtle Beach brand in the Americas, Europe, the Middle East, and the Asia Pacific.",
+"summary_ko": "오디오 및 게임 기술 회사인 Turtle Beach Corporation은 미주, 유럽, 중동 및 아시아 태평양 지역에서 Turtle Beach 브랜드로 오디오 및 게임 액세서리 제품을 개발하고 판매합니다."
 }
 }
